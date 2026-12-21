@@ -5,6 +5,8 @@ description: Build and debug humanoid animation in Three.js browser games. Use f
 
 # Three.js character animation
 
+Reuse the bundled [Three.js motion code](assets/motion/index.js) and [integration example](references/runtime.md) for blending, gait selection, planted stops and foot contact. Copy the whole motion folder with its license.
+
 Start with a character, a compatible performance library and one playable sequence. Prove idle → walk → jog → stop → strike → recovery on the hero before producing more outfits or NPCs.
 
 1. **Pick a rig family.** Read [rigs and performances](references/rigs.md). For realistic performances use the Mixamo character itself and download every take on that same selected character. For open assets default to Quaternius Universal Base Characters with matching outfits and Universal Animation Library (UAL) exports. Check redistribution rights for the exact files.

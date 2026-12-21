@@ -3,7 +3,10 @@
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",
-  "exports": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./motion": "./skills/threejs-character-animation/assets/motion/index.js"
+  },
   "files": [
     "src",
     "blender",
