@@ -2,13 +2,14 @@
 
 A reusable rendering kit and five installable agent skills for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
 
-## Run the rendering kit
+## Try the live demos
 
-Run `npm ci` and `npm run demo`, then open [the interactive reflection study](http://127.0.0.1:41973/example/). Use [the integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
+- **[After rain](https://marginsystems.github.io/threejs-game-rendering/example/)** — Pause the camera and tap the puddle twice to see the ripples intersect and distort the reflections.
+- **[Stride](https://marginsystems.github.io/threejs-game-rendering/example/motion/)** — Start **Auto loop** at **0.5×** and switch to **Foot view**. Toggle blending and foot planting to compare the Quaternius Ranger’s steps. [Controls and credits](example/motion/README.md)
 
-## Try Stride
+## Run the demos locally
 
-With the demo server running, open [the interactive Ranger study](http://127.0.0.1:41973/example/motion/). Start **Auto loop**, slow playback and toggle foot planting or blending to compare the same Quaternius character in motion. See [controls, source and credits](example/motion/README.md).
+Run `npm ci` and `npm run demo`, then open `http://127.0.0.1:41973/example/` or `http://127.0.0.1:41973/example/motion/`. Use the [integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
 
 ## Animate a character
 

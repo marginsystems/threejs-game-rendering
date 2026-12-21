@@ -5,3 +5,4 @@ __pycache__/
 *.pem
 *.key
 node_modules/
+/_site/
