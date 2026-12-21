@@ -56,7 +56,7 @@ export function createProbes(data, { counts, origin, spacing }) {
   };
 }
 
-export function lightActors(scene, probes) {
+export function lightActors(scene, probes, { crossingGrade = false } = {}) {
   const configured = new Map();
   scene.traverse((object) => {
     if (!object.isMesh) return;
@@ -72,7 +72,8 @@ export function lightActors(scene, probes) {
         material.needsUpdate = true;
       });
       material.needsUpdate = true;
-      material.customProgramCacheKey = () => key + "|crossing-light";
+      material.customProgramCacheKey = () =>
+        key + "|crossing-light-" + crossingGrade;
       material.onBeforeCompile = function (shader, renderer) {
         previous.call(this, shader, renderer);
         Object.assign(shader.uniforms, probes.uniforms);
@@ -96,9 +97,13 @@ export function lightActors(scene, probes) {
         float cosine = max(dot(worldNormal, incoming), 0.0);
         float brightness = field.w * 2.0;
         vec3 tint = energy.rgb / max(dot(energy.rgb, vec3(0.2126,0.7152,0.0722)), 0.015);
-        float visibility = smoothstep(0.09,1.1,brightness);
+        ${
+          crossingGrade
+            ? `float visibility = smoothstep(0.09,1.1,brightness);
         reflectedLight.directDiffuse *= mix(0.32, 1.0, visibility);
-        reflectedLight.directSpecular *= mix(0.48, 1.0, visibility);
+        reflectedLight.directSpecular *= mix(0.48, 1.0, visibility);`
+            : ""
+        }
         reflectedLight.indirectDiffuse = 0.72 * reflectedLight.indirectDiffuse +
           material.diffuseColor * (energy.a + 0.23 * cosine * brightness * tint);
       `,

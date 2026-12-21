@@ -41,7 +41,7 @@ function adjustment(joint, sample, height, hip, scale, upper) {
       }
       applied = false;
     },
-    apply(floor, dt, weight) {
+    apply(floor, dt, weight, releasing) {
       const parent = joint.parent;
       if (parent === null || weight <= 0) {
         planted = false;
@@ -50,7 +50,9 @@ function adjustment(joint, sample, height, hip, scale, upper) {
       }
       sample.getWorldPosition(at);
       const rise = at.y - floor - height * scale;
-      if (hip) {
+      if (releasing) {
+        planted = false;
+      } else if (hip) {
         correction.set(0, -Math.max(0, rise) * CONTACT.soften, 0);
       } else {
         const support = 1 - easeInOut(rise / (CONTACT.roll * scale));
@@ -134,9 +136,9 @@ export function strideContact(root, scale = 1, options = {}) {
       lift?.restore();
       for (const foot of feet) foot.restore();
     },
-    apply(floor, dt, weight, jog = 0) {
-      lift?.apply(floor, dt, jog);
-      for (const foot of feet) foot.apply(floor, dt, weight);
+    apply(floor, dt, weight, jog = 0, releasing = false) {
+      lift?.apply(floor, dt, jog, releasing);
+      for (const foot of feet) foot.apply(floor, dt, weight, releasing);
     },
   };
 }

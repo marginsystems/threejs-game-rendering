@@ -47,6 +47,7 @@ async function run() {
     t.anisotropy = Math.min(16, view.renderer.capabilities.getMaxAnisotropy());
   }
   const surface = wetGround({
+    crossingGrade: true,
     material: new T.MeshStandardMaterial({
       map,
       normalMap,
@@ -81,7 +82,7 @@ async function run() {
   const copper = ball(-0.084, -0.13, 0.154, 0xf07738, 0.84, 0.21);
   ball(0.15, -0.045, 0.092, 0x123e4b, 0.48, 0.12);
   ball(0.25, -0.15, 0.054, 0xffedc9, 0.08, 0.37);
-  lightActors(actors, probes);
+  lightActors(actors, probes, { crossingGrade: true });
   const clock = new T.Clock(),
     ray = new T.Raycaster();
   let orbit = true,

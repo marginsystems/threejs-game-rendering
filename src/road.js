@@ -1,5 +1,12 @@
 import * as T from "three";
-export function wetGround({ material, reflection, light, grid, pools }) {
+export function wetGround({
+  material,
+  reflection,
+  light,
+  grid,
+  pools,
+  crossingGrade = false,
+}) {
   if (
     !material?.isMeshStandardMaterial ||
     !reflection?.texture ||
@@ -38,7 +45,8 @@ export function wetGround({ material, reflection, light, grid, pools }) {
   let slot = 0;
   const clock = { value: 0 },
     res = { value: new T.Vector2() };
-  base.customProgramCacheKey = () => "wet-ground-v1-" + basins.length;
+  base.customProgramCacheKey = () =>
+    "wet-ground-v2-" + basins.length + "-" + crossingGrade;
   base.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       atlas: { value: light },
@@ -76,13 +84,18 @@ export function wetGround({ material, reflection, light, grid, pools }) {
  vec2 pt=streetPos.xz;
  vec2 atlasUV=(pt-atlasRect.xy)*vec2(1.,-1.)/atlasRect.zw+.5;
  vec3 baked=texture2D(atlas,clamp(atlasUV,0.,1.)).rgb*atlasRange;
- diffuseColor.rgb*=mix(vec3(.38,.52,.68),baked*1.11,.77);
+ ${crossingGrade ? "diffuseColor.rgb*=mix(vec3(.38,.52,.68),baked*1.11,.77);" : ""}
  float edge=9.;vec4 basin=pools[0];
  for(int i=0;i<${basins.length};i++){vec4 pool=pools[i];float e=length((pt-pool.xy)/pool.zw);if(e<edge){edge=e;basin=pool;}}
  edge+=.042*sin(pt.x*61.+sin(pt.y*48.))+.064*cos(pt.y*39.+sin(pt.x*50.));
  float wet=1.-smoothstep(.94,1.035,edge);
- diffuseColor.rgb*=.65+.32*smoothstep(1.,1.6,edge);
+ ${crossingGrade ? "diffuseColor.rgb*=.65+.32*smoothstep(1.,1.6,edge);" : "diffuseColor.rgb*=1.0-.35*wet;"}
  `,
+        )
+        .replace(
+          "#include <lights_fragment_end>",
+          `#include <lights_fragment_end>
+        ${crossingGrade ? "" : "reflectedLight.indirectDiffuse += material.diffuseColor * baked * RECIPROCAL_PI;"}`,
         )
         .replace(
           "#include <roughnessmap_fragment>",

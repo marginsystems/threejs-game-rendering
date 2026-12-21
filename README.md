@@ -6,6 +6,10 @@ A reusable rendering kit and five installable agent skills for making Three.js b
 
 Run `npm ci` and `npm run demo`, then open [the interactive reflection study](http://127.0.0.1:41973/example/). Use [the integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
 
+## Try Stride
+
+With the demo server running, open [the interactive Ranger study](http://127.0.0.1:41973/example/motion/). Start **Auto loop**, slow playback and toggle foot planting or blending to compare the same Quaternius character in motion. See [controls, source and credits](example/motion/README.md).
+
 ## Animate a character
 
 Use [The Lost Storm’s animation runtime](skills/threejs-character-animation/references/runtime.md) for interruptible blending, foot planting, gait phase and braking. Copy [the JS modules and license](skills/threejs-character-animation/assets/motion) or use the package’s `/motion` export. Run `npm test` for the movement tests.

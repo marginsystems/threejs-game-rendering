@@ -78,3 +78,39 @@ test("paired splashes expire and track target size", () => {
   assert.equal(activeWaves.value, 0);
   assert.throws(() => wetGround({ ...args, pools: [] }));
 });
+
+test("live lights bypass baked visibility except in the original crossing grade", () => {
+  const actor = new T.Mesh(
+    new T.SphereGeometry(),
+    new T.MeshStandardMaterial(),
+  );
+  const field = createProbes(new Uint8Array(data.length), grid);
+  const options = {
+    reflection: new T.WebGLRenderTarget(2, 2),
+    material: actor.material,
+    light: new T.Texture(),
+    grid,
+    pools: [[0, 0, 1, 1]],
+  };
+  for (const crossingGrade of [false, true]) {
+    const restore = lightActors(actor, field, { crossingGrade });
+    const frag = compile(actor.material).fragmentShader;
+    assert.equal(
+      frag.includes("reflectedLight.directDiffuse *="),
+      crossingGrade,
+    );
+    assert.equal(
+      frag.includes("reflectedLight.directSpecular *="),
+      crossingGrade,
+    );
+    restore();
+    const road = compile(
+      wetGround({ ...options, crossingGrade }).material,
+    ).fragmentShader;
+    assert.equal(road.includes("baked*1.11"), crossingGrade);
+    assert.equal(
+      road.includes("material.diffuseColor * baked"),
+      !crossingGrade,
+    );
+  }
+});

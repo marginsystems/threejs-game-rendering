@@ -16,6 +16,25 @@ const HERO_WALK = {
   pivotAngle: 1.15,
   stuckStep: 1e-4,
 };
+// For held input the requested speed can fall to zero without a waypoint.
+export function approachSpeed(speed, target, maxSpeed, dt) {
+  if (
+    ![speed, target, maxSpeed, dt].every(Number.isFinite) ||
+    Math.min(speed, target, dt) < 0 ||
+    maxSpeed <= 0 ||
+    target > maxSpeed
+  )
+    throw new RangeError(
+      "Expected nonnegative speed, target and dt with a positive speed limit",
+    );
+  const accelerating = target > speed;
+  const change =
+    (maxSpeed * dt) /
+    (accelerating ? HERO_WALK.launchTime : HERO_WALK.brakeTime);
+  return accelerating
+    ? Math.min(target, speed + change)
+    : Math.max(target, speed - change);
+}
 // Return metres for this step. Pass Infinity until the final waypoint.
 export function travelStep(speed, cruise, remaining, dt) {
   if (remaining <= 0) return 0;
@@ -79,6 +98,17 @@ export function characterMotion(
   let current = stand,
     index = -1,
     once = false;
+  let blending = true,
+    weight = 0,
+    lift = 0,
+    release = null,
+    shotFade = 0;
+  function resetContact() {
+    weight = lift = 0;
+    release = null;
+    contact?.restore();
+    contact?.apply(0, 0, 0, 0);
+  }
   function play(next, fade, rate, shot, phase) {
     if (next !== current || shot) {
       const time =
@@ -88,7 +118,7 @@ export function characterMotion(
           : !shot && next.isRunning()
             ? next.time
             : 0;
-      blend.enter(next, fade, shot);
+      blend.enter(next, blending ? fade : 0, shot);
       next.reset();
       next.time = time;
       next.setLoop(shot ? LoopOnce : LoopRepeat, shot ? 1 : Infinity);
@@ -112,8 +142,7 @@ export function characterMotion(
       return;
     }
     const gait = gaits[choice.index];
-    const short =
-      gait.shortSpeed ?? (gaits.length === 1 ? 3.8 : gait.jog ? 4.1 : 0.93);
+    const short = gait.shortSpeed ?? gait.groundSpeed * 0.7;
     const amount = Math.min(1, speed / (short * scale));
     play(
       actions[choice.index],
@@ -128,6 +157,10 @@ export function characterMotion(
   return {
     mixer,
     current: () => current,
+    resetContact,
+    setBlending(enabled) {
+      blending = enabled;
+    },
     // Trigger once per event. The simulation decides when to resume locomotion.
     strike(clip, { fade = 0.05, rate = 1 } = {}) {
       if (clip === idle || gaits.some((g) => g.clip === clip))
@@ -140,7 +173,7 @@ export function characterMotion(
         rate <= 0
       )
         throw new RangeError("Check strike duration, fade and rate");
-      contact?.restore();
+      shotFade = fade;
       play(mixer.clipAction(clip), fade, rate, true, false);
     },
     update(
@@ -165,18 +198,36 @@ export function characterMotion(
       blend.advance(dt);
       mixer.update(dt);
       if (contact) {
-        const weight = grounded && !once ? easeInOut(speed / 0.52) : 0;
-        const jog = actions.reduce(
-          (w, a, i) =>
-            w + (gaits[i].jog && a.isScheduled() ? a.getEffectiveWeight() : 0),
-          0,
-        );
-        contact.apply(floor, dt, weight, weight * jog);
+        const goal = grounded && !once ? easeInOut(speed / (0.52 * scale)) : 0;
+        if (goal > 0) {
+          release = null;
+          weight = goal;
+          lift =
+            weight *
+            actions.reduce(
+              (w, a, i) =>
+                w +
+                (gaits[i].jog && a.isScheduled() ? a.getEffectiveWeight() : 0),
+              0,
+            );
+        } else if (weight > 0) {
+          // Freeze the previous offsets, never re-anchor mid-release.
+          release ??= {
+            weight,
+            lift,
+            time: 0,
+            duration: once ? Math.max(0.05, shotFade) : 0.16,
+          };
+          release.time += dt;
+          const remaining = 1 - easeInOut(release.time / release.duration);
+          weight = release.weight * remaining;
+          lift = release.lift * remaining;
+        }
+        contact.apply(floor, dt, weight, lift, goal === 0);
       }
     },
     dispose() {
-      contact?.restore();
-      contact?.apply(0, 0, 0, 0);
+      resetContact();
       mixer.stopAllAction();
       mixer.uncacheRoot(root);
     },

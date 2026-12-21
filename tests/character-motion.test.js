@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { AnimationClip, Group, NumberKeyframeTrack, Vector3 } from "three";
 import {
   characterMotion,
+  approachSpeed,
   travelStep,
   pivotCarry,
   strideContact,
@@ -99,6 +100,7 @@ test("custom chain swings the thigh, releases on lift and restores on disposal",
   step();
   assert.ok(Math.abs(toe.getWorldPosition(new Vector3()).x) < 0.001);
   assert.ok(Math.abs(thigh.quaternion.z) > 0.01);
+  player.resetContact();
   step(false);
   near(thigh.quaternion.z, 0);
   root.position.x = 4;
@@ -131,3 +133,93 @@ for (const hz of [30, 60, 120])
         pivotCarry(4, 4, Math.PI, dt) < 4 * dt,
     );
   });
+
+test("native speed plays a full stride for single and mixed libraries", () => {
+  for (const scale of [1, 2])
+    for (const library of [
+      [{ clip: walk, groundSpeed: 1.3 }],
+      [{ clip: jog, jog: true, groundSpeed: 2.8 }],
+      gaits,
+    ]) {
+      for (const gait of library) {
+        const p = characterMotion(new Group(), { idle, gaits: library, scale });
+        p.update(0.4, { speed: gait.groundSpeed * scale });
+        assert.equal(p.current().getClip(), gait.clip);
+        near(p.current().getEffectiveWeight(), 1);
+        near(p.current().timeScale, 1);
+        p.dispose();
+      }
+    }
+});
+for (const hz of [30, 60, 120]) {
+  test("held input brakes monotonically at " + hz + " Hz", () => {
+    for (const target of [0, 1]) {
+      let v = 4,
+        x = 0;
+      for (let i = 0; i < hz; i++) {
+        const next = approachSpeed(v, target, 4, 1 / hz);
+        assert.ok(
+          next <= v && next >= target && v - next <= 4 / 0.34 / hz + 1e-9,
+        );
+        x += (next + v) / 2 / hz;
+        v = next;
+      }
+      near(v, target);
+      if (!target) assert.ok(Math.abs(x - 0.68) < 0.003);
+    }
+  });
+  test(
+    "preserve contact through strikes, stops and takeoff at " + hz + " Hz",
+    () => {
+      for (const event of ["hit", "air", "stop"]) {
+        const root = new Group(),
+          hip = new Group(),
+          foot = new Group(),
+          toe = new Group();
+        hip.name = "pelvis";
+        hip.position.y = 1.05;
+        foot.name = "foot_l";
+        toe.name = "ball_l";
+        root.add(hip, foot);
+        foot.add(toe);
+        const p = characterMotion(root, {
+          idle: new AnimationClip("rest", 1, []),
+          gaits: [
+            {
+              clip: new AnimationClip("run", 1, []),
+              jog: true,
+              groundSpeed: 4,
+            },
+          ],
+          contact: strideContact(root),
+        });
+        p.update(0.2, { speed: 4 });
+        root.position.z = 0.06;
+        p.update(0.02, { speed: 4 });
+        const y = hip.position.y;
+        assert.ok(y < 1.05);
+        near(foot.position.z, -0.06);
+        if (event === "hit")
+          p.strike(new AnimationClip("hit", 1, []), { fade: 0.1 });
+        const args = {
+          speed: event === "stop" ? 0 : 4,
+          grounded: event !== "air",
+        };
+        p.update(0, args);
+        near(foot.position.z, -0.06);
+        near(hip.position.y, y);
+        for (let i = 0; i < hz * 0.2; i++) {
+          const before = foot.position.z;
+          p.update(1 / hz, args);
+          assert.ok(
+            foot.position.z >= before - 1e-7 &&
+              foot.position.z - before < 0.035,
+          );
+        }
+        near(foot.position.z, 0);
+        near(hip.position.y, 1.05);
+        p.dispose();
+      }
+    },
+  );
+}

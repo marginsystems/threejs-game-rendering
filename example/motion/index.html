@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="media-src 'none'" />
+  <title>Stride · Three.js motion study</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../node_modules/three/build/three.module.js",
+        "three/addons/": "../../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <body>
+    <canvas
+      aria-label="Animated Quaternius Ranger. Drag to orbit and scroll to zoom."
+    ></canvas>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 32" width="34" aria-hidden="true">
+          <path fill="currentColor" d="M0 30 15 2h9L9 30zm15 0L30 2h9L24 30z" />
+        </svg>
+        STRIDE
+      </div>
+      <div class="subtitle">QUATERNIUS &nbsp; / &nbsp; RANGER</div>
+    </header>
+    <aside aria-label="Live animation weights">
+      <div class="label">Blend weights</div>
+      <div id="meters"></div>
+      <div class="readout"><strong id="velocity">0.00</strong> m/s</div>
+    </aside>
+    <div id="load" role="status">Loading the Ranger…</div>
+    <section id="tools" aria-label="Camera">
+      <button id="feet" aria-pressed="false">Foot view</button>
+      <button id="reset">Reset view</button>
+    </section>
+    <main hidden>
+      <div class="line">
+        <div class="options">
+          <label><input type="checkbox" id="blend" checked /> Blending</label>
+          <label
+            ><input type="checkbox" id="plant" checked /> Foot planting</label
+          >
+          <label
+            ><input type="checkbox" id="marks" checked /> Contact rings</label
+          >
+        </div>
+        <span id="status">Walking</span>
+      </div>
+      <div class="transport">
+        <button id="pause" aria-label="Pause" title="Play or pause (Space)">
+          Ⅱ
+        </button>
+        <div class="modes">
+          <button data-mode="0">Idle <kbd>1</kbd></button>
+          <button data-mode="1" aria-pressed="true">Walk <kbd>2</kbd></button>
+          <button data-mode="2">Jog <kbd>3</kbd></button>
+          <button id="punch">Punch <kbd>4</kbd></button>
+        </div>
+        <select id="rate" aria-label="Playback speed">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select>
+        <button id="auto" aria-pressed="false">Auto loop</button>
+      </div>
+    </main>
+    <footer>Drag to orbit · Scroll to zoom</footer>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
