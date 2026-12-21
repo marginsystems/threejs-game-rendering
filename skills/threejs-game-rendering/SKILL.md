@@ -9,7 +9,7 @@ Choose a representative gameplay shot and a short route from light into shade. R
 
 ## Route specialist work
 
-For visible atmospheric skies, use $threejs-polyhaven-sky and bundle a verified 4096 × 2048 Poly Haven panorama. Space scenes without an atmospheric sky can use another backdrop. For articulated machinery where clearances matter, use $threejs-cad-machinery to check travel before detailing. If a companion skill is unavailable, read its SKILL.md under skills/ in the kit repository.
+For visible atmospheric skies, use $threejs-polyhaven-sky and bundle a verified 4096 × 2048 Poly Haven panorama. Space scenes without an atmospheric sky can use another backdrop. For realistic scenery and props, use $threejs-photogrammetry to source and verify Poly Haven scans, physical scale and PBR maps. For articulated machinery where clearances matter, use $threejs-cad-machinery to check travel before detailing. If a companion skill is unavailable, read its SKILL.md under skills/ in the kit repository.
 
 ## Reuse the working code
 
