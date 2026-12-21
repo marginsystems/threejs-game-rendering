@@ -7,6 +7,10 @@ description: Build, improve or audit rendering for Three.js browser games. Use f
 
 Choose a representative gameplay shot and a short route from light into shade. Record the intended camera distance, output resolution, target devices and frame budget. Work in metres, world Y up. Keep a reference frame and compare changes at the same pose and exposure. For an audit, report findings without changing the game.
 
+## Reuse the working code
+
+For Three.js WebGLRenderer projects start with the [rendering kit](../../KIT.md). In a repository checkout read KIT.md and example/main.js and reuse src/ and blender/. A standalone skill install contains the guide and inspector only. For standalone use, clone https://github.com/marginsystems/threejs-game-rendering.git at a verified commit and open KIT.md from its root. Check Three.js chunk compatibility, adapt the scene and grid and regenerate the baked data. Keep existing renderer ownership and custom shaders in mind when integrating.
+
 ## 1. Inspect the actual assets
 
 Run `uv run scripts/check_glb.py path/to/hero.glb` from this skill folder or use Python with Pillow. Inspect every visible hero material. Record the source, license, attribution and modifications. Keep the asset license separate from the code license.

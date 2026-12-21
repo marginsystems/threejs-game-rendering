@@ -1,6 +1,12 @@
 # Three.js Game Rendering
 
-An installable agent skill for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
+A reusable rendering kit and installable agent skill for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
+
+## Run the rendering kit
+
+Run `npm ci` and `npm run demo`, then open [the interactive reflection study](http://127.0.0.1:41973/example/). Use [the integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
+
+## Agent workflow
 
 Start with [the workflow](skills/threejs-game-rendering/SKILL.md). It walks an agent from the first camera shot to a verified build. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the Cycles bake, six-direction probe math, storage and shader integration. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, wave interference and anti-aliasing.
 
