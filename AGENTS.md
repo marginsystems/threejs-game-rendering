@@ -2,6 +2,8 @@
 
 Use [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) for every Three.js game and rendering change. Read the relevant references before implementing. Preserve the art direction and verify quality from the actual gameplay camera.
 
+- Whenever an atmospheric sky is visible, use [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) and a locally bundled 4K Poly Haven panorama. Space scenes without an atmosphere may use a separate backdrop.
+- For articulated mechanisms whose travel and fit matter, use [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) to share pivots across CAD, Blender, Three.js and physics and check clearances throughout travel.
 - Check hero GLBs for base color (at least 1024 × 1024), normal and roughness maps. Target 1K or better for all three. Verify material response and asset licenses.
 - Bake static diffuse lighting in Blender Cycles. Capture ±X, ±Y, ±Z lighting for moving objects, ship the volumes and sample them in world space. Rebuild affected data after scene or light changes.
 - Match HDR lighting, live shadows and contact shadows. Keep the main and reflected views sharp through post-processing. Use 4× MSAA or equivalent. For water, verify moving reflections and interacting waves.

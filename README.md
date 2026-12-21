@@ -1,6 +1,6 @@
 # Three.js Game Rendering
 
-A reusable rendering kit and installable agent skill for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
+A reusable rendering kit and three installable agent skills for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
 
 ## Run the rendering kit
 
@@ -8,18 +8,28 @@ Run `npm ci` and `npm run demo`, then open [the interactive reflection study](ht
 
 ## Agent workflow
 
+| Skill | When to use it |
+| --- | --- |
+| [Three.js game rendering](skills/threejs-game-rendering/SKILL.md) | Every 3D game. Bake the scene and check materials, reflections and edge stability. |
+| [Poly Haven skies](skills/threejs-polyhaven-sky/SKILL.md) | Every visible atmospheric sky. Fetch and verify a 4K photographic HDRI, including for windows and reflections. |
+| [CAD machinery](skills/threejs-cad-machinery/SKILL.md) | When moving parts must fit together. Follow Caldera Run from CAD to Blender to Three.js and check a two-bar linkage. |
+
 Start with [the workflow](skills/threejs-game-rendering/SKILL.md). It walks an agent from the first camera shot to a verified build. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the Cycles bake, six-direction probe math, storage and shader integration. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, wave interference and anti-aliasing.
 
 ## Install in Codex
 
-Clone the repository and copy the self-contained skill to an unused skill directory.
+Clone the repository and copy the skills you want. This loop skips existing installations.
 
 ```sh
 git clone https://github.com/marginsystems/threejs-game-rendering.git
 cd threejs-game-rendering
-dest="${CODEX_HOME:-$HOME/.codex}/skills/threejs-game-rendering"
-mkdir -p "$(dirname "$dest")"
-test ! -e "$dest" && cp -R skills/threejs-game-rendering "$dest"
+root="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$root"
+for skill in threejs-game-rendering threejs-polyhaven-sky threejs-cad-machinery; do
+  if [ ! -e "$root/$skill" ]; then
+    cp -R "skills/$skill" "$root/$skill"
+  fi
+done
 ```
 
 Start a fresh session. Try this prompt.
