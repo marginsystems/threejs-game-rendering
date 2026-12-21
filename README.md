@@ -1,6 +1,6 @@
 # Three.js Game Rendering
 
-A reusable rendering kit and four installable agent skills for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
+A reusable rendering kit and five installable agent skills for making Three.js browser games look sharp in motion. Based on [Cockroach Simulator](https://cockroach-simulator.openwebarcade.com/), a street crossing photographed from insect height.
 
 ## Run the rendering kit
 
@@ -13,6 +13,7 @@ Run `npm ci` and `npm run demo`, then open [the interactive reflection study](ht
 | [Three.js game rendering](skills/threejs-game-rendering/SKILL.md) | Every 3D game. Bake the scene and check materials, reflections and edge stability. |
 | [Poly Haven skies](skills/threejs-polyhaven-sky/SKILL.md) | Every visible atmospheric sky. Fetch and verify a 4K photographic HDRI, including for windows and reflections. |
 | [Photogrammetry](skills/threejs-photogrammetry/SKILL.md) | For realistic scenery and props. Prepare Poly Haven rocks, terrain, trees, asphalt and other scanned assets as local GLBs or PBR maps. |
+| [Character animation](skills/threejs-character-animation/SKILL.md) | Combine Mixamo takes, fit Quaternius clips and blend starts, stops, gaits and interrupted attacks. |
 | [CAD machinery](skills/threejs-cad-machinery/SKILL.md) | When moving parts must fit together. Follow Caldera Run from CAD to Blender to Three.js and check a two-bar linkage. |
 
 Start with [the workflow](skills/threejs-game-rendering/SKILL.md). It walks an agent from the first camera shot to a verified build. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the Cycles bake, six-direction probe math, storage and shader integration. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, wave interference and anti-aliasing.
@@ -26,7 +27,7 @@ git clone https://github.com/marginsystems/threejs-game-rendering.git
 cd threejs-game-rendering
 root="${CODEX_HOME:-$HOME/.codex}/skills"
 mkdir -p "$root"
-for skill in threejs-game-rendering threejs-polyhaven-sky threejs-photogrammetry threejs-cad-machinery; do
+for skill in threejs-game-rendering threejs-polyhaven-sky threejs-photogrammetry threejs-cad-machinery threejs-character-animation; do
   if [ ! -e "$root/$skill" ]; then
     cp -R "skills/$skill" "$root/$skill"
   fi

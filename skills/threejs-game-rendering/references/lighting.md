@@ -2,6 +2,14 @@
 
 Use this recipe for a static world with moving actors. It approximates local diffuse lighting with one dominant direction and a soft ambient term. Keep HDR environment reflections and live specular highlights. A single direction loses detail where equally bright sources oppose each other.
 
+## Dynamic light and bounce in every game
+
+Keep fixed indirect light in the atlas and probes. Let moving characters sample that bounce as they travel. Use live lighting, occlusion and highlights for moving subjects. Track which direct and indirect terms are already baked for each receiver.
+
+For a switchable fixture, bake a baseline with the source off and an indirect-only difference with it on. Apply the linear difference to surfaces and sampled irradiance with the same intensity control as the live direct light. Combine directional samples before normalizing. For a moving source, drive a localized soft bounce from nearby lit surfaces, matching their color and fading with distance and occlusion. Avoid adding constant ambient fill for this effect.
+
+Compare source off, half and full power on a nearby wall, moving actor and reflection. Check that only the baseline remains when off, and that bounce stays on the correct side of walls. These are integration steps for each game. The kit does not automatically simulate dynamic indirect light.
+
 ## Bake the static scene
 
 1. Match the game scale, geometry, surface reflectance, sun and HDR orientation in Blender. Include off-camera occluders and bounce surfaces. Simplified buildings, curbs and foliage work if their shadow silhouettes match. Remove moving objects from the bake.

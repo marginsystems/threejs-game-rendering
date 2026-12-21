@@ -11,6 +11,8 @@ Choose a representative gameplay shot and a short route from light into shade. R
 
 For visible atmospheric skies, use $threejs-polyhaven-sky and bundle a verified 4096 × 2048 Poly Haven panorama. Space scenes without an atmospheric sky can use another backdrop. For realistic scenery and props, use $threejs-photogrammetry to source and verify Poly Haven scans, physical scale and PBR maps. For articulated machinery where clearances matter, use $threejs-cad-machinery to check travel before detailing. If a companion skill is unavailable, read its SKILL.md under skills/ in the kit repository.
 
+For Three.js humanoid rigs, motion capture and movement transitions, use $threejs-character-animation. Combine compatible Mixamo takes on the same selected character or use Quaternius characters with matching Universal Animation Library exports. Avoid MakeHuman/MPFB as a bridge. Verify rig fit, acceleration, gait phase, planted stops, interrupted blends and weapon contact.
+
 ## Reuse the working code
 
 For Three.js WebGLRenderer projects start with the [rendering kit](../../KIT.md). In a repository checkout read KIT.md and example/main.js and reuse src/ and blender/. A standalone skill install contains the guide and inspector only. For standalone use, clone https://github.com/marginsystems/threejs-game-rendering.git at a verified commit and open KIT.md from its root. Check Three.js chunk compatibility, adapt the scene and grid and regenerate the baked data. Keep existing renderer ownership and custom shaders in mind when integrating.
@@ -32,6 +34,8 @@ Inspect under a moving highlight. Verify that grooves respond to light, rough pa
 The original CK cockroach has 29,454 triangles, 31 joints, one clip and three 1024² images. Its material multiplies roughness by 0.82 and metalness by 0.08 and remaps shell color. These are measurements of one insect. Choose values for the new surface by observation.
 
 ## 2. Light the route
+
+Use bounce lighting and dynamic lighting in every 3D game. Combine baked indirect light and directional probes with live light and shadows. When a light changes, update its local bounce response too. Check for double counting and residual glow with the source off.
 
 Follow [Cycles and directional probes](references/lighting.md). Build the static atlas, probe volumes and runtime sampling together. Match real-time shadows and HDR reflections to the bake. Keep scripts, input versions, transforms, encoding and generated assets reproducible. Rebuild after relevant geometry, material, environment or lighting changes.
 
