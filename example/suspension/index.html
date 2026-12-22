@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="media-src 'none'" />
+  <title>CR-07 · Suspension lab</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../node_modules/three/build/three.module.js",
+        "three/addons/": "../../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <body>
+    <header>
+      <div class="badge">
+        <svg
+          width="35"
+          height="28"
+          viewBox="0 0 40 32"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M1 29 17 3h7l15 26H1Zm10-5h18L20 9Z"
+            fill="currentColor"
+            fill-rule="evenodd"
+          />
+          <path fill="currentColor" d="m16 22 4-7 4 7Z" />
+        </svg>
+        CALDERA RUN
+      </div>
+      <div class="line"></div>
+      <span>CR-07 &nbsp; / &nbsp; Suspension lab</span>
+      <a
+        href="https://github.com/marginsystems/threejs-game-rendering/tree/main/example/suspension"
+        >Source ↗</a
+      >
+    </header>
+    <div id="loading" role="status">Loading CAD assembly…</div>
+    <main hidden>
+      <section id="view" aria-label="Interactive wheel assembly">
+        <canvas
+          aria-label="Orbit the CR-07 suspension by dragging. Scroll to zoom."
+        ></canvas>
+        <div id="camera">
+          <button id="home">Perspective</button><button id="side">Front</button
+          ><button id="top">Overhead</button>
+        </div>
+        <div id="markers">
+          <button data-focus="0" aria-label="Inspect swing axle">1</button>
+          <button data-focus="1" aria-label="Inspect twin coilovers">2</button>
+          <button data-focus="2" aria-label="Inspect steering hub">3</button>
+        </div>
+        <div id="caption">
+          <div><b id="number">01</b><strong id="part">Swing axle</strong></div>
+          <p id="info">
+            The beam pivots at the differential. Follow the wheel centre as it
+            moves along an arc.
+          </p>
+        </div>
+        <span id="hint">Drag to orbit · Scroll to zoom</span>
+      </section>
+      <aside>
+        <div class="heading">
+          <span>Test rig</span><button id="reset">Reset ↺</button>
+        </div>
+        <div class="transport">
+          <button id="cycle" aria-pressed="false">▶ Cycle travel</button
+          ><button id="spin" aria-pressed="false">Spin wheel</button>
+        </div>
+        <div class="block">
+          <label for="travel"
+            >Suspension travel <output id="height"></output
+          ></label>
+          <input
+            type="range"
+            id="travel"
+            min="-340"
+            max="135"
+            step="1"
+            value="36"
+          />
+          <div class="stops">
+            <button data-stop="droop">Droop</button
+            ><button data-stop="rest">Rest</button
+            ><button data-stop="bump">Bump</button>
+          </div>
+        </div>
+        <div class="block">
+          <label for="steer">Steering <output id="angle"></output></label>
+          <input
+            type="range"
+            id="steer"
+            min="-440"
+            max="440"
+            step="1"
+            value="0"
+          />
+          <div class="stops">
+            <button data-lock="-1">Left lock</button
+            ><button data-lock="0">Centre</button
+            ><button data-lock="1">Right lock</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Inspect</h2>
+          <label
+            >Wheel
+            <select id="wheel">
+              <option value="solid">Solid</option>
+              <option value="ghost">Ghost</option>
+              <option value="hidden">Hidden</option>
+            </select></label
+          >
+          <label
+            >Joint markers <input id="joints" type="checkbox" checked
+          /></label>
+          <label>Link diagram <input id="diagram" type="checkbox" /></label>
+        </div>
+        <div class="panel">
+          <h2>Live dimensions</h2>
+          <dl>
+            <div>
+              <dt>Axle angle</dt>
+              <dd id="swing"></dd>
+            </div>
+            <div>
+              <dt>Shock pin span</dt>
+              <dd id="span"></dd>
+            </div>
+            <div>
+              <dt>Tyre to coil</dt>
+              <dd id="gap"></dd>
+            </div>
+          </dl>
+          <small
+            >Gap is a lower bound along the wheel axis. Travel is measured from
+            rest.</small
+          >
+        </div>
+      </aside>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

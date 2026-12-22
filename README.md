@@ -6,10 +6,11 @@ A reusable rendering kit and five installable agent skills for making Three.js b
 
 - **[After rain](https://marginsystems.github.io/threejs-game-rendering/example/)** — Pause the camera and tap the puddle twice to see the ripples intersect and distort the reflections.
 - **[Stride](https://marginsystems.github.io/threejs-game-rendering/example/motion/)** — Start **Auto loop** at **0.5×** and switch to **Foot view**. Toggle blending and foot planting to compare the Quaternius Ranger’s steps. [Controls and credits](example/motion/README.md)
+- **[CR-07 suspension lab](https://marginsystems.github.io/threejs-game-rendering/example/suspension/)** — Cycle Caldera Run’s swing axle, steer at full compression and switch to **Ghost** to see the coilovers behind the wheel. [Controls and CAD source](example/suspension/README.md)
 
 ## Run the demos locally
 
-Run `npm ci` and `npm run demo`, then open `http://127.0.0.1:41973/example/` or `http://127.0.0.1:41973/example/motion/`. Use the [integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
+Run `npm ci` and `npm run demo`, then open `http://127.0.0.1:41973/example/`, `http://127.0.0.1:41973/example/motion/` or `http://127.0.0.1:41973/example/suspension/`. Use the [integration guide](KIT.md) to copy the [Three.js modules](src), bake your own scene with [Blender](blender) and run the shaders in your game.
 
 ## Animate a character
 

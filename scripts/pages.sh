@@ -11,6 +11,8 @@ for file in \
   example/{index.html,main.js,Diffuse.jpg,arm.jpg,nor_gl.jpg,light.jpg,sky.hdr,crossing.bin,grid.json} \
   example/motion/{index.html,style.css,main.js,stage.js,fit.js,LICENSE,README.md} \
   example/motion/assets/{man.glb,ranger.glb,Idle_Loop.glb,Walk_Loop.glb,Jog_Fwd_Loop.glb,Punch_Cross.glb,grid.json,probes.bin,light.png} \
+  example/suspension/{index.html,style.css,main.js,studio.js,rig.js,LICENSE,README.md} \
+  example/suspension/assets/{cadManifest.json,hero_wheel.glb,hero_portal.glb,hero_swing_axle.glb,hero_coilover_{upper,lower,spring}.glb} \
   src/{index,optics,probes,road}.js \
   skills/threejs-character-animation/assets/motion/{index.js,gait.js,motion-blend.js,stride-sample.js,stride-contact.js,LICENSE} \
   node_modules/three/{LICENSE,build/three.module.js,build/three.core.js} \
@@ -25,6 +27,6 @@ cat > "$site/index.html" <<'HTML'
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=./example/">
 <title>Three.js Game Rendering demos</title>
-<a href="./example/">After rain</a> · <a href="./example/motion/">Stride</a>
+<a href="./example/">After rain</a> · <a href="./example/motion/">Stride</a> · <a href="./example/suspension/">Suspension lab</a>
 </html>
 HTML

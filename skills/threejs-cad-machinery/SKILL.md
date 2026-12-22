@@ -27,6 +27,10 @@ This is a planar preflight. Follow it with solid intersections between forbidden
 - For a gate or trap, drive a hinge or slider and derive the actuator span from its pins. Sweep through the frame and player path. For breakable internals, detach at authored joints, transfer velocity and activate debris colliders without intersecting the parent.
 - In a muted playtest overlay pivot axes, colliders and contact forces. Check level rest, one-sided bumps, end stops, fast reversals, steering at full travel and recovery after a hard landing. Compare sampled GLB world anchors to the manifest and physics transforms. Report worst drift, minimum gap and test coverage.
 
+## Inspect a working suspension
+
+Open the silent [CR-07 suspension lab](https://marginsystems.github.io/threejs-game-rendering/example/suspension/). Set the wheel to Ghost and enable Link diagram. Compare droop, rest and bump at both steering locks. Inspect the [corner rig and its source notes](https://github.com/marginsystems/threejs-game-rendering/tree/main/example/suspension) before adapting the joint frames. The example measures a projected tyre-to-spring gap. Use the source CAD solids for other clearance checks.
+
 ## Caldera Run source map
 
 The pinned [Caldera Run](https://github.com/marginsystems/caldera-run/tree/6e82ba03073c5f1d405e7eac999adaa7f0d3bbd8) example is MIT © Margin Systems. The helper adapts the two-bar calculation from cad/cr07_params.py and fails on unreachable targets instead of clamping the distance.
