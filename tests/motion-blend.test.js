@@ -11,7 +11,7 @@ import {
   hitCompression,
   impactScale,
   motionBlend,
-} from "@marginsystems/threejs-game-rendering/motion";
+} from "threejs-skills/motion";
 function pose(mixer, name, start, end = start) {
   return mixer.clipAction(
     new AnimationClip(name, 1, [

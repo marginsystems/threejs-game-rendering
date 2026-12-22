@@ -4,13 +4,13 @@ The [example](example/main.js) runs locally with the original crossing's baked l
 
 ## Reuse the modules
 
-Copy [src](src) and [blender](blender) together or install a pinned Git revision of this repository as a dependency. Use one copy of Three.js 0.180.x. The shaders depend on that release's WebGLRenderer chunks. Use a perspective camera with a symmetric frustum, standard depth, WebGL2 and renderable half-float targets. Give the canvas explicit CSS dimensions.
+Run `npm install threejs-skills three@0.180`, or copy [src](src) and [blender](blender) together. Use one copy of Three.js 0.180.x. The shaders depend on that release's WebGLRenderer chunks. Use a perspective camera with a symmetric frustum, standard depth, WebGL2 and renderable half-float targets. Give the canvas explicit CSS dimensions.
 
 The snippet assumes an existing scene, camera, lit group of moving actors, horizontal ground mesh and standard material. Serve all three generated files together from `/bake/`.
 
 ```js
 import * as THREE from 'three'
-import { optics, loadProbes, lightActors, wetGround } from './src/index.js'
+import { optics, loadProbes, lightActors, wetGround } from 'threejs-skills'
 
 const grid = await (await fetch('/bake/grid.json')).json()
 const [field, light] = await Promise.all([
@@ -42,7 +42,7 @@ function draw(seconds, focusMetres) {
 
 Use a background Blender 4.4 session with a static scene in Object Mode. Include lights, an illuminated world, buildings and occluders. Omit moving actors and the horizontal floor because the script adds its own diffuse receiver. Work in metres. Three.js (x,y,z) becomes Blender (x,−z,y).
 
-Copy [grid.json](example/grid.json) and adjust origin, spacing and counts in Three.js XYZ. Set atlas to [center X, center Z, width, depth]. Optional height sets world Y, and albedo is the receiver's linear RGB bounce color. Keep probe centers clear of geometry. The output range is calculated from the capture.
+From npm, the scripts are in `node_modules/threejs-skills/blender`. Copy [grid.json](example/grid.json) and adjust origin, spacing and counts in Three.js XYZ. Set atlas to [center X, center Z, width, depth]. Optional height sets world Y, and albedo is the receiver's linear RGB bounce color. Keep probe centers clear of geometry. The output range is calculated from the capture.
 
 ```sh
 blender -b level.blend -t 1 --python-exit-code 1 -P blender/bake.py -- grid.json public/bake 2048 48

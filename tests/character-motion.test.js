@@ -7,7 +7,7 @@ import {
   travelStep,
   pivotCarry,
   strideContact,
-} from "@marginsystems/threejs-game-rendering/motion";
+} from "threejs-skills/motion";
 
 const clip = (name, length, start, end = start) =>
   new AnimationClip(name, length, [

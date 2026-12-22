@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Group, Vector3 } from "three";
-import { strideContact } from "@marginsystems/threejs-game-rendering/motion";
+import { strideContact } from "threejs-skills/motion";
 for (const [ankle, toe] of [
   ["foot_l", "ball_l"],
   ["DEF-footR", "DEF-toeR"],

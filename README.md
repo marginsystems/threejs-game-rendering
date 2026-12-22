@@ -21,16 +21,22 @@ They work in Claude Code, Codex, Cursor and any agent that reads `SKILL.md` file
 ## Install
 
 ```sh
-npx skills add marginsystems/threejs-game-rendering
+npx threejs-skills
 ```
 
-The [skills installer](https://github.com/vercel-labs/skills) finds your agent and asks which of the five you want. Start a new session afterwards.
+It finds your agent and asks which of the five you want. Start a new session afterwards, and run `npx skills update` to get later changes. This is a shortcut for the [skills installer](https://github.com/vercel-labs/skills): `npx skills add marginsystems/threejs-game-rendering`.
 
 **As a Claude Code plugin**, which can be updated from `/plugin`:
 
 ```
 /plugin marketplace add marginsystems/threejs-game-rendering
 /plugin install threejs-skills@mergestorm
+```
+
+**In a game**, to import the rendering and movement code or to pin a version. [KIT.md](KIT.md) shows how to use it.
+
+```sh
+npm install threejs-skills three@0.180
 ```
 
 **By hand**, for Codex or any agent with a skills folder. Existing copies are left alone.

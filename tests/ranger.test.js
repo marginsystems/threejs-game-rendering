@@ -22,7 +22,7 @@ import assert from "node:assert/strict";
 import {
   characterMotion,
   strideContact,
-} from "@marginsystems/threejs-game-rendering/motion";
+} from "threejs-skills/motion";
 test("Ranger skin, animation targets and support-foot drift", async () => {
   const [{ scene: root }, { scene: outfit }, ...takes] = await Promise.all(
     [

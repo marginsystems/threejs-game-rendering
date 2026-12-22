@@ -5,7 +5,7 @@ function must(value, message) {
   assert.ok(value, message);
   return value;
 }
-import { chooseGait, GAIT } from "@marginsystems/threejs-game-rendering/motion";
+import { chooseGait, GAIT } from "threejs-skills/motion";
 const GAITS = [
   {
     groundSpeed: 1.2,

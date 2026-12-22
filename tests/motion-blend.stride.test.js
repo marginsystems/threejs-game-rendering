@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { AnimationClip, AnimationMixer, Group } from "three";
-import { motionBlend } from "@marginsystems/threejs-game-rendering/motion";
+import { motionBlend } from "threejs-skills/motion";
 void test("short steps share the idle pose continuously and release its weight at cruise", () => {
   const mixer = new AnimationMixer(new Group());
   const idle = mixer.clipAction(new AnimationClip("idle", 1, [])).play();

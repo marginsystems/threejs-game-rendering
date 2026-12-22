@@ -1,20 +1,57 @@
 {
-  "name": "@marginsystems/threejs-game-rendering",
+  "name": "threejs-skills",
   "version": "0.1.0",
-  "type": "module",
+  "description": "Three.js skills for AI agents: baked light, real skies, scanned props, character animation and CAD machinery for browser games. Works in Claude Code, Codex and Cursor.",
+  "keywords": [
+    "threejs",
+    "three",
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "ai-agents",
+    "game-development",
+    "webgl",
+    "blender",
+    "mergestorm"
+  ],
+  "homepage": "https://mergestorm.ai/threejs-skills",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marginsystems/threejs-game-rendering.git"
+  },
+  "bugs": "https://github.com/marginsystems/threejs-game-rendering/issues",
+  "author": "Mergestorm (https://mergestorm.ai)",
   "license": "MIT",
+  "type": "module",
   "exports": {
     ".": "./src/index.js",
     "./motion": "./skills/threejs-character-animation/assets/motion/index.js"
   },
+  "bin": {
+    "threejs-skills": "bin/threejs-skills.js"
+  },
   "files": [
+    "bin",
     "src",
     "blender",
     "skills",
     "KIT.md"
   ],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "skills": "^1.12.2"
+  },
   "peerDependencies": {
     "three": "0.180.x"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "three": "0.180.0"

@@ -1,7 +1,7 @@
 // Adapted from The Lost Storm (MIT), 44ccbdc8c. See motion/LICENSE.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { strideSample } from "@marginsystems/threejs-game-rendering/motion";
+import { strideSample } from "threejs-skills/motion";
 function pose(x) {
   return {
     pos: {
