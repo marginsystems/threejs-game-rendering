@@ -9,6 +9,7 @@ on:
       - "blender/**"
       - "bin/**"
       - KIT.md
+      - README.md
       - package.json
   workflow_dispatch:
 
@@ -37,16 +38,12 @@ jobs:
       - id: version
         run: |
           set -euo pipefail
-          version="$(node scripts/next-version.js)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - if: steps.version.outputs.version != ''
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          line="$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")"
+          version="$line.$GITHUB_RUN_NUMBER"
+          npm version "$version" --no-git-tag-version --allow-same-version
           npm pack --ignore-scripts
-      - if: steps.version.outputs.version != ''
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: package
           path: threejs-skills-*.tgz
@@ -54,7 +51,6 @@ jobs:
 
   publish:
     needs: pack
-    if: needs.pack.outputs.version != ''
     runs-on: ubuntu-latest
     permissions:
       id-token: write

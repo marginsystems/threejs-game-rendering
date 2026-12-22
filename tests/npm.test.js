@@ -5,7 +5,6 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { nextVersion, publishedVersions } from '../scripts/next-version.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
@@ -39,19 +38,24 @@ test('both entry points resolve by the published name', () => {
   assert.equal(import.meta.resolve('threejs-skills/motion'), new URL('../skills/threejs-character-animation/assets/motion/index.js', import.meta.url).href);
 });
 
-test('the next version is one patch above the highest published one', () => {
-  assert.equal(nextVersion('0.1.0', ['0.1.0', '0.1.10', '0.1.9']), '0.1.11');
-  assert.equal(nextVersion('0.2.0', ['0.1.0', '0.1.11']), '0.2.0');
-  assert.equal(nextVersion('0.1.0', []), '0.1.0');
-  assert.equal(nextVersion('0.1.0', ['0.1.3', '0.1.4-beta.1', '1.1.9']), '0.1.4');
+test('each release takes its patch number from the workflow run, not from what npm lists', () => {
+  const script = workflow.match(/- id: version\n {8}run: \|\n((?: {10}.*\n)+)/)[1];
+  const folder = mkdtempSync(join(tmpdir(), 'threejs-skills-'));
+  try {
+    writeFileSync(join(folder, 'package.json'), '{"name":"threejs-skills","version":"0.2.0","type":"module"}');
+    const release = run => {
+      const output = join(folder, `output-${run}`);
+      execFileSync('bash', ['-c', script], { cwd: folder, stdio: 'ignore', env: { ...process.env, GITHUB_RUN_NUMBER: run, GITHUB_OUTPUT: output } });
+      return readFileSync(output, 'utf8').trim();
+    };
+    assert.equal(release('7'), 'version=0.2.7');
+    assert.equal(release('8'), 'version=0.2.8');
+    assert.equal(JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')).version, '0.2.8');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
-test('a package that is not on npm yet has no versions, and an npm outage stops the release', async () => {
-  assert.equal(await publishedVersions('threejs-skills', async () => new Response('', { status: 404 })), null);
-  assert.deepEqual(await publishedVersions('threejs-skills', async () => Response.json({ versions: { '0.1.0': {} } })), ['0.1.0']);
-  await assert.rejects(publishedVersions('threejs-skills', async () => new Response('', { status: 503 })), /503/);
-});
-
-test('every shipped folder starts a release', () => {
-  for (const path of manifest.files) assert.match(workflow, new RegExp(`^      - "?${path.replace('.', '\\.')}(/\\*\\*)?"?$`, 'm'));
+test('every shipped folder and the README start a release', () => {
+  for (const path of [...manifest.files, 'README.md']) assert.match(workflow, new RegExp(`^      - "?${path.replace('.', '\\.')}(/\\*\\*)?"?$`, 'm'));
 });
