@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+
+const root = new URL('../', import.meta.url);
+const read = path => readFileSync(new URL(path, root), 'utf8');
+const readme = read('README.md');
+const marketplace = JSON.parse(read('.claude-plugin/marketplace.json'));
+const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
+const skills = readdirSync(new URL('skills/', root), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+
+test('every skill has matching frontmatter and a README link', () => {
+  assert.ok(skills.length >= 5);
+  for (const skill of skills) {
+    const frontmatter = read(`skills/${skill}/SKILL.md`).split('---')[1];
+    assert.match(frontmatter, new RegExp(`^name: ${skill}$`, 'm'));
+    assert.match(frontmatter, /^description: \S/m);
+    assert.ok(readme.includes(`(skills/${skill}/SKILL.md)`), `${skill} is missing from the README`);
+  }
+});
+
+test('the Claude Code marketplace serves this repository as one plugin', () => {
+  assert.equal(marketplace.plugins.length, 1);
+  assert.equal(marketplace.plugins[0].name, plugin.name);
+  assert.equal(marketplace.plugins[0].source, './');
+  assert.equal(marketplace.plugins[0].description, plugin.description);
+  assert.equal(plugin.version, undefined);
+  assert.ok(readme.includes(`/plugin install ${plugin.name}@${marketplace.name}`));
+});
+
+test('local README links and images exist', () => {
+  const targets = [...readme.matchAll(/(?:\]\(|src="|srcset=")([^)"#\s]+)/g)].map(match => match[1]).filter(target => !/^https?:/.test(target));
+  assert.ok(targets.length > 10);
+  for (const target of targets) assert.ok(existsSync(new URL(target, root)), `${target} does not exist`);
+});

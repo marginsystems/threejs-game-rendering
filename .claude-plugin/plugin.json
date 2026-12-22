@@ -1,0 +1,12 @@
+{
+  "name": "threejs-skills",
+  "description": "Five skills for building Three.js browser games: rendering, skies, photogrammetry, character animation and CAD machinery.",
+  "author": {
+    "name": "Mergestorm",
+    "url": "https://mergestorm.ai"
+  },
+  "homepage": "https://mergestorm.ai/threejs-skills",
+  "repository": "https://github.com/marginsystems/threejs-game-rendering",
+  "license": "MIT",
+  "keywords": ["threejs", "webgl", "game-development", "blender", "agent-skills"]
+}

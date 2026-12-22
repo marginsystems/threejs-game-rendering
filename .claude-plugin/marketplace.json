@@ -1,0 +1,15 @@
+{
+  "name": "mergestorm",
+  "description": "Skills for AI coding agents from Mergestorm.",
+  "owner": {
+    "name": "Mergestorm",
+    "url": "https://mergestorm.ai"
+  },
+  "plugins": [
+    {
+      "name": "threejs-skills",
+      "source": "./",
+      "description": "Five skills for building Three.js browser games: rendering, skies, photogrammetry, character animation and CAD machinery."
+    }
+  ]
+}
