@@ -13,7 +13,7 @@
   <a href="https://mergestorm.ai/blog/threejs-game-built-with-agent-skills"><b>How we built a game with them</b></a>
 </p>
 
-Five skills that teach a coding agent to make Three.js browser games that look good in motion: baked bounce light, photographic skies, scanned props, characters whose feet stay planted, and machines whose parts fit. They come from games we shipped, with the working code, the Blender scripts and the checks included.
+Twelve skills for building Three.js browser games with a coding agent. Start with [rendering and motion](#rendering-and-motion) for baked lighting, photographic skies, scanned props, characters and machinery. Use [gameplay and debugging](#gameplay-and-debugging) to fix a jittery camera, a missed button press or a collision that scores twice. Each skill draws on code from games we shipped.
 
 They work in Claude Code, Codex, Cursor and any agent that reads `SKILL.md` files. Free, MIT, no account.
 
@@ -26,7 +26,7 @@ They work in Claude Code, Codex, Cursor and any agent that reads `SKILL.md` file
 npx threejs-skills
 ```
 
-It finds your agent and asks which of the five skills you want. Start a new session afterwards, and run `npx skills update` to get later changes. The command runs the [skills installer](https://github.com/vercel-labs/skills), so `npx skills add marginsystems/threejs-game-rendering` does the same.
+It finds your agent and asks which skills you want. Start a new session afterwards, and run `npx skills update` to get later changes. The command runs the [skills installer](https://github.com/vercel-labs/skills), so `npx skills add marginsystems/threejs-game-rendering` does the same.
 
 **As a Claude Code plugin**, which can be updated from `/plugin`:
 
@@ -62,6 +62,8 @@ To make it the default for a project, copy the rendering section of [AGENTS.md](
 
 ## The skills
 
+### Rendering and motion
+
 | Skill | Use it for | What is inside |
 | --- | --- | --- |
 | [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) | Every 3D game | A Cycles bake for bounce light, six-direction light probes, reflections, water, anti-aliasing and a [GLB checker](#check-a-hero-model) |
@@ -71,6 +73,22 @@ To make it the default for a project, copy the rendering section of [AGENTS.md](
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
 Start with [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md). It takes an agent from the first camera shot to a checked build and calls in the others when a scene needs them. The bakes need [Blender](https://www.blender.org), and the fetch and check scripts need Python 3.10 or newer.
+
+### Gameplay and debugging
+
+Pick a symptom and give the agent the smallest example that reproduces it. Each skill includes two TypeScript excerpts, common mistakes and a check you can adapt. The game links open the exact lines in the original source.
+
+| Skill | Use it when | Code examples |
+| --- | --- | --- |
+| [threejs-game-loop](skills/threejs-game-loop/SKILL.md) | The follow camera jumps between ticks or gameplay speeds up on faster displays. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/camera/crash-shot.test.ts#L25-L31) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/main.ts#L645-L649) |
+| [threejs-performance](skills/threejs-performance/SKILL.md) | A reflection or post-processing pass pushes the frame over budget. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/perf/perf-start.ts#L123-L127) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/world/traffic-view.ts#L228) |
+| [threejs-asset-loading](skills/threejs-asset-loading/SKILL.md) | Spawns start duplicate downloads or a failed GLB blocks retries. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/world/gltf-cache.ts#L25-L26) · [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/character-library.ts#L177-L181) |
+| [threejs-input-handling](skills/threejs-input-handling/SKILL.md) | Quick taps vanish, controls stick or a button fires twice. | [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/src/input.ts#L42-L47) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/input.ts#L143-L145) |
+| [threejs-multiplayer-sync](skills/threejs-multiplayer-sync/SKILL.md) | Remote players lurch when updates arrive in bursts. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/other-track.ts#L75-L80) · [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/net/remote-interp.ts#L274-L275) |
+| [threejs-physics-collisions](skills/threejs-physics-collisions/SKILL.md) | Vehicles overlap, bounce twice or take damage every tick. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/sim/world/vehicle-contact.ts#L81-L87) · [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/sim/arena.ts#L265-L268) |
+| [threejs-debugging](skills/threejs-debugging/SKILL.md) | A bug disappears on replay or the view disagrees with the simulation. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/sim/rl/replayer.test.ts#L31-L37) · [BOOTH 9](https://github.com/marginsystems/booth-9/blob/dbcd135912e46f647ad49a12f666e0adabdff38c/tests/stream-features.test.ts#L107-L111) |
+
+> Use $threejs-input-handling to find out why a quick tap sometimes disappears. Check a frame with no simulation ticks followed by one with three.
 
 ## Live demos
 
@@ -119,3 +137,5 @@ We use these skills in our own games and update them as we learn. [Mergestorm](h
 ## License
 
 [MIT](LICENSE) © Margin Systems. The Mergestorm name and logo are not covered by that license. Game assets keep their own licenses. The [Cockroach Simulator credits](https://github.com/marginsystems/cockroach-simulator/blob/main/public/credits.txt) document the original example.
+
+The TypeScript excerpts above share the [MIT license](LICENSE). Rainline and Coastline © 2026 Rainline contributors. The Lost Storm © 2026 The Lost Storm contributors. Wreckline and BOOTH 9 © 2026 Margin Systems.

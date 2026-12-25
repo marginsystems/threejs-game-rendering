@@ -10,7 +10,7 @@ const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
 const skills = readdirSync(new URL('skills/', root), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
 
 test('every skill has matching frontmatter and a README link', () => {
-  assert.ok(skills.length >= 5);
+  assert.ok(skills.length >= 12);
   for (const skill of skills) {
     const frontmatter = read(`skills/${skill}/SKILL.md`).split('---')[1];
     assert.match(frontmatter, new RegExp(`^name: ${skill}$`, 'm'));

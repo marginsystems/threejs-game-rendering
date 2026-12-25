@@ -9,7 +9,7 @@
     {
       "name": "threejs-skills",
       "source": "./",
-      "description": "Five skills for building Three.js browser games: rendering, skies, photogrammetry, character animation and CAD machinery."
+      "description": "Build and debug Three.js browser games with skills for rendering, assets, animation, game loops, controls, physics, multiplayer and performance."
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "threejs-skills",
   "version": "0.1.0",
-  "description": "Three.js skills for AI agents: baked light, real skies, scanned props, character animation and CAD machinery for browser games. Works in Claude Code, Codex and Cursor.",
+  "description": "Three.js skills for rendering, assets, animation, game loops, controls, physics, multiplayer, performance and debugging. Works in Claude Code, Codex and Cursor.",
   "keywords": [
     "threejs",
     "three",

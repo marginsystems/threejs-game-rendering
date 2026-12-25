@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +13,11 @@ const workflow = readFileSync(join(root, '.github/workflows/npm.yml'), 'utf8');
 test('the package holds the skills, the kit and the installer, and no demos', () => {
   const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const paths = files.map(file => file.path);
-  assert.equal(paths.filter(path => /^skills\/[^/]+\/SKILL\.md$/.test(path)).length, 5);
+  const expected = readdirSync(join(root, 'skills'), { withFileTypes: true })
+    .filter(entry => entry.isDirectory())
+    .flatMap(entry => [`skills/${entry.name}/SKILL.md`, `skills/${entry.name}/agents/openai.yaml`]);
+  const packaged = paths.filter(path => /^skills\/[^/]+\/(SKILL\.md|agents\/openai\.yaml)$/.test(path));
+  assert.deepEqual(packaged.sort(), expected.sort());
   for (const path of ['bin/threejs-skills.js', 'src/index.js', 'blender/bake.py', 'KIT.md', 'README.md', 'LICENSE']) assert.ok(paths.includes(path), `${path} is missing`);
   assert.deepEqual(paths.filter(path => /^(docs|example|tests|scripts|\.github)\//.test(path)), []);
 });
