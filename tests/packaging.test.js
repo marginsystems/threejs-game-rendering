@@ -19,6 +19,28 @@ test('every skill has matching frontmatter and a README link', () => {
   }
 });
 
+test('the catalog lists each skill once and the agent guide routes to every skill', () => {
+  const catalog = [...readme.matchAll(/^\| \[([^\]]+)\]\(skills\/([^/]+)\/SKILL\.md\)/gm)];
+  for (const [, label, folder] of catalog) assert.equal(label, folder);
+  assert.deepEqual(catalog.map(match => match[2]).sort(), skills.toSorted());
+  const guide = read('AGENTS.md');
+  for (const skill of skills) assert.ok(guide.includes(`(skills/${skill}/SKILL.md)`), skill);
+});
+
+test('README navigation and skill examples resolve', () => {
+  const headings = new Set([...readme.matchAll(/^#{2,6} (.+)$/gm)]
+    .map(([, title]) => title.toLowerCase().replaceAll(' ', '-')));
+  const anchors = [...readme.matchAll(/(?:\]\(|href=")#([\w-]+)/g)];
+  assert.ok(anchors.length > 0);
+  for (const [, anchor] of anchors) assert.ok(headings.has(anchor), `Unknown section #${anchor}`);
+
+  const selectors = [...readme.matchAll(/--skill (threejs-[\w-]+)/g)];
+  assert.ok(selectors.length > 0);
+  for (const [, name] of [...selectors, ...readme.matchAll(/\$(threejs-[\w-]+)/g)]) {
+    assert.ok(skills.includes(name), `Unknown skill ${name}`);
+  }
+});
+
 test('the Claude Code marketplace serves this repository as one plugin', () => {
   assert.equal(marketplace.plugins.length, 1);
   assert.equal(marketplace.plugins[0].name, plugin.name);

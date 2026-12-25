@@ -1,92 +1,81 @@
 <p align="center"><a href="https://mergestorm.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mergestorm-dark.svg"><img src="docs/mergestorm.svg" width="96" alt="Mergestorm logo"></picture></a></p>
 
-<h1 align="center">Three.js skills for AI agents</h1>
+<h1 align="center">Three.js game development skills</h1>
 
-<p align="center"><b>Built by <a href="https://mergestorm.ai">Mergestorm</a></b>, the software factory for AI agents.</p>
+<p align="center">12 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai">Mergestorm</a>.</p>
 
-<p align="center"><a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a></p>
+<p align="center">
+  <a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a>
+  <a href="https://github.com/marginsystems/threejs-game-rendering/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#the-skills"><b>Browse all 12</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
-  <a href="https://mergestorm.ai/threejs-skills"><b>Guide</b></a> &nbsp;·&nbsp;
-  <a href="https://mergestorm.ai/blog/threejs-game-built-with-agent-skills"><b>How we built a game with them</b></a>
+  <a href="#use-the-code-directly"><b>Rendering kit</b></a>
 </p>
 
-Twelve skills for building Three.js browser games with a coding agent. Start with [rendering and motion](#rendering-and-motion) for baked lighting, photographic skies, scanned props, characters and machinery. Use [gameplay and debugging](#gameplay-and-debugging) to fix a jittery camera, a missed button press or a collision that scores twice. Each skill draws on code from games we shipped.
-
-They work in Claude Code, Codex, Cursor and any agent that reads `SKILL.md` files. Free, MIT, no account.
-
-<p align="center"><a href="https://openwebarcade.com/games/spider-simulator"><img src="docs/spider-simulator.jpg" width="800" alt="Spider Simulator: a furry jumping spider with its front legs raised on a sunlit breakfast table"></a></p>
-<p align="center"><sub><a href="https://openwebarcade.com/games/spider-simulator">Spider Simulator</a>, a Three.js game an agent built with three of these skills. Play it free in your browser.</sub></p>
+Give your coding agent a specific job in a Three.js browser game. [Rendering and motion](#rendering-and-motion) covers baked lighting, realistic assets and characters whose feet stay planted. [Gameplay and debugging](#gameplay-and-debugging) covers problems like a jittery camera, missed inputs and multiplayer lag. Each skill comes from a shipped game.
 
 ## Install
+
+Run the installer in your game project with **Node.js 22.20.0 or newer**.
 
 ```sh
 npx threejs-skills
 ```
 
-It finds your agent and asks which skills you want. Start a new session afterwards, and run `npx skills update` to get later changes. The command runs the [skills installer](https://github.com/vercel-labs/skills), so `npx skills add marginsystems/threejs-game-rendering` does the same.
-
-**As a Claude Code plugin**, which can be updated from `/plugin`:
-
-```
-/plugin marketplace add marginsystems/threejs-game-rendering
-/plugin install threejs-skills@mergestorm
-```
-
-**In a game**, to import the rendering and movement code or to pin a version. [KIT.md](KIT.md) shows how to use it.
+Preview the GitHub catalog without installing any skills.
 
 ```sh
-npm install threejs-skills three@0.180
+npx threejs-skills --list
 ```
 
-**By hand**, for Codex or any agent with a skills folder. Existing copies are left alone.
+To install a single skill, use its name from [the catalog](#the-skills). This example selects the performance skill for Codex.
 
 ```sh
-git clone https://github.com/marginsystems/threejs-game-rendering.git
-cd threejs-game-rendering
-root="${CODEX_HOME:-$HOME/.codex}/skills"
-mkdir -p "$root"
-for skill in skills/*/; do
-  name="$(basename "$skill")"
-  [ -e "$root/$name" ] || cp -R "skills/$name" "$root/$name"
-done
+npx threejs-skills --skill threejs-performance --agent codex
 ```
 
-Then ask for something:
+For Claude Code or Cursor, use `--agent claude-code` or `--agent cursor`. Add `--global` for all projects. Start a new agent session and try this prompt.
 
-> Use the threejs-game-rendering skill to light my Three.js game. Audit the player GLB, show how sunlight and shade change across the route, and check reflections and thin edges while moving the camera. Report measurements and any unverified steps.
+> Use $threejs-performance to find out why rain slows down my game. Count draw calls across the reflection and main passes. Keep resolution and anti-aliasing fixed.
 
-To make it the default for a project, copy the rendering section of [AGENTS.md](AGENTS.md) into your own instructions file.
+[Other install options and updates](#other-install-options-and-updates) · [Use the code directly](#use-the-code-directly)
+
+<p align="center"><a href="https://openwebarcade.com/games/spider-simulator"><img src="docs/spider-simulator.jpg" width="800" alt="Spider Simulator: a furry jumping spider with its front legs raised on a sunlit breakfast table"></a></p>
+<p align="center"><sub><a href="https://openwebarcade.com/games/spider-simulator">Spider Simulator</a>, a Three.js game an agent built with three of these skills. Play it free in your browser.</sub></p>
 
 ## The skills
+
+Pick the row that matches the problem. Each name opens the full instructions in `SKILL.md`. If the camera stutters, start with [the game loop](skills/threejs-game-loop/SKILL.md) for local movement, [multiplayer sync](skills/threejs-multiplayer-sync/SKILL.md) for remote players or [performance](skills/threejs-performance/SKILL.md) if the entire frame slows down.
 
 ### Rendering and motion
 
 | Skill | Use it for | What is inside |
 | --- | --- | --- |
-| [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) | Every 3D game | A Cycles bake for bounce light, six-direction light probes, reflections, water, anti-aliasing and a [GLB checker](#check-a-hero-model) |
+| [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) | Lighting, reflections and edge quality | A Cycles bake for bounce light, six-direction light probes, reflections, water, anti-aliasing and a [GLB checker](#check-a-hero-model) |
 | [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) | Any visible sky | Fetches and verifies a 4K photographic HDRI and lines it up with the sun |
 | [threejs-photogrammetry](skills/threejs-photogrammetry/SKILL.md) | Realistic scenery and props | Fetches Poly Haven scans as local GLBs or PBR maps, with size, scale and license checks |
 | [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People and creatures on humanoid rigs | A motion runtime for blending, gait, planted feet and interrupted attacks |
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
-Start with [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md). It takes an agent from the first camera shot to a checked build and calls in the others when a scene needs them. The bakes need [Blender](https://www.blender.org), and the fetch and check scripts need Python 3.10 or newer.
+See the [rendering guide](https://mergestorm.ai/threejs-skills) for these five skills. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer.
 
 ### Gameplay and debugging
 
-Pick a symptom and give the agent the smallest example that reproduces it. Each skill includes two TypeScript excerpts, common mistakes and a check you can adapt. The game links open the exact lines in the original source.
+Each of these seven skills includes two TypeScript examples, common mistakes and a check you can adapt. The game links open the original lines at the exact revision.
 
 | Skill | Use it when | Code examples |
 | --- | --- | --- |
-| [threejs-game-loop](skills/threejs-game-loop/SKILL.md) | The follow camera jumps between ticks or gameplay speeds up on faster displays. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/camera/crash-shot.test.ts#L25-L31) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/main.ts#L645-L649) |
-| [threejs-performance](skills/threejs-performance/SKILL.md) | A reflection or post-processing pass pushes the frame over budget. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/perf/perf-start.ts#L123-L127) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/world/traffic-view.ts#L228) |
-| [threejs-asset-loading](skills/threejs-asset-loading/SKILL.md) | Spawns start duplicate downloads or a failed GLB blocks retries. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/world/gltf-cache.ts#L25-L26) · [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/character-library.ts#L177-L181) |
-| [threejs-input-handling](skills/threejs-input-handling/SKILL.md) | Quick taps vanish, controls stick or a button fires twice. | [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/src/input.ts#L42-L47) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/input.ts#L143-L145) |
-| [threejs-multiplayer-sync](skills/threejs-multiplayer-sync/SKILL.md) | Remote players lurch when updates arrive in bursts. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/other-track.ts#L75-L80) · [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/net/remote-interp.ts#L274-L275) |
-| [threejs-physics-collisions](skills/threejs-physics-collisions/SKILL.md) | Vehicles overlap, bounce twice or take damage every tick. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/sim/world/vehicle-contact.ts#L81-L87) · [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/sim/arena.ts#L265-L268) |
-| [threejs-debugging](skills/threejs-debugging/SKILL.md) | A bug disappears on replay or the view disagrees with the simulation. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/sim/rl/replayer.test.ts#L31-L37) · [BOOTH 9](https://github.com/marginsystems/booth-9/blob/dbcd135912e46f647ad49a12f666e0adabdff38c/tests/stream-features.test.ts#L107-L111) |
+| [threejs-game-loop](skills/threejs-game-loop/SKILL.md) | The follow camera jumps between fixed ticks or gameplay speeds up at 144 Hz. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/camera/crash-shot.test.ts#L25-L31) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/main.ts#L645-L649) |
+| [threejs-performance](skills/threejs-performance/SKILL.md) | Reflections or post-processing add draw calls and drop the frame rate. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/perf/perf-start.ts#L123-L127) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/world/traffic-view.ts#L228) |
+| [threejs-asset-loading](skills/threejs-asset-loading/SKILL.md) | Spawning a model repeats a GLB download or a failed load blocks retries. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/src/world/gltf-cache.ts#L25-L26) · [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/character-library.ts#L177-L181) |
+| [threejs-input-handling](skills/threejs-input-handling/SKILL.md) | Keyboard taps vanish, a gamepad button fires twice or pointer input sticks. | [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/src/input.ts#L42-L47) · [Rainline](https://github.com/marginsystems/rainline/blob/cd2152cc37e4f3c9c0d039bfb8f33a7425201534/src/input.ts#L143-L145) |
+| [threejs-multiplayer-sync](skills/threejs-multiplayer-sync/SKILL.md) | Remote players lurch when network snapshots arrive in bursts. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/src/render/other-track.ts#L75-L80) · [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/net/remote-interp.ts#L274-L275) |
+| [threejs-physics-collisions](skills/threejs-physics-collisions/SKILL.md) | Vehicles overlap, bounce twice or take damage every tick in a Rapier contact. | [Coastline](https://github.com/marginsystems/coastline/blob/661e7f633ba840782b616527d1388d2b79db6a91/sim/world/vehicle-contact.ts#L81-L87) · [Wreckline](https://github.com/marginsystems/wreckline/blob/ca537e07747a370ec9ad19ffab9ba8e79bf15efb/sim/arena.ts#L265-L268) |
+| [threejs-debugging](skills/threejs-debugging/SKILL.md) | A seeded replay diverges or the view disagrees with the simulation. | [The Lost Storm](https://github.com/marginsystems/the-lost-storm/blob/6c46f847998bb32af20def84cd167616d8c031bb/sim/rl/replayer.test.ts#L31-L37) · [BOOTH 9](https://github.com/marginsystems/booth-9/blob/dbcd135912e46f647ad49a12f666e0adabdff38c/tests/stream-features.test.ts#L107-L111) |
 
 > Use $threejs-input-handling to find out why a quick tap sometimes disappears. Check a frame with no simulation ticks followed by one with three.
 
@@ -97,7 +86,7 @@ Pick a symptom and give the agent the smallest example that reproduces it. Each 
 | [![Glossy spheres reflected in a rain puddle](docs/demo-rain.jpg)](https://marginsystems.github.io/threejs-game-rendering/example/) | [![A ranger in a green hood walking over a grid, with a ring under the planted foot](docs/demo-stride.jpg)](https://marginsystems.github.io/threejs-game-rendering/example/motion/) | [![A wheel on a swing axle with two coilovers and numbered joints](docs/demo-suspension.jpg)](https://marginsystems.github.io/threejs-game-rendering/example/suspension/) |
 | Pause the camera and tap the puddle twice. The ripples cross and bend the reflections. | Pick **Foot view** and **0.5×**, then switch foot planting off and on. [Controls and credits](example/motion/README.md) | Cycle the axle, steer at full compression, and set the wheel to **Ghost**. [Controls and CAD source](example/suspension/README.md) |
 
-To run them locally: `npm ci`, `npm run demo`, then open `http://127.0.0.1:41973/example/`, `/example/motion/` or `/example/suspension/`.
+For local demos, run `npm ci` followed by `npm run demo`, then open `http://127.0.0.1:41973/example/`, `/example/motion/` or `/example/suspension/`.
 
 ## Games behind the skills
 
@@ -110,7 +99,43 @@ To run them locally: `npm ci`, `npm run demo`, then open `http://127.0.0.1:41973
 
 Made something with them? Open an issue with a link and we will add it.
 
+## Other install options and updates
+
+`npx threejs-skills` runs the [skills installer](https://github.com/vercel-labs/skills) against the current GitHub repository. The equivalent command is `npx skills add marginsystems/threejs-game-rendering`. Run `npx skills update` to update installed skills. Use `npx threejs-skills --help` to see the names bundled with your npm version.
+
+### Claude Code plugin
+
+```text
+/plugin marketplace add marginsystems/threejs-game-rendering
+/plugin install threejs-skills@mergestorm
+```
+
+Update the plugin from `/plugin`.
+
+### Manual install for Codex
+
+Copy the skill folders into your Codex skills directory. The following leaves existing copies in place.
+
+```sh
+git clone https://github.com/marginsystems/threejs-game-rendering.git
+cd threejs-game-rendering
+root="${CODEX_HOME:-$HOME/.codex}/skills"
+mkdir -p "$root"
+for skill in skills/*/; do
+  name="$(basename "$skill")"
+  [ -e "$root/$name" ] || cp -R "skills/$name" "$root/$name"
+done
+```
+
+For project defaults, copy the relevant guidance from [AGENTS.md](AGENTS.md) and adjust the paths for your project.
+
 ## Use the code directly
+
+For runtime imports, install the npm package alongside Three.js 0.180.x.
+
+```sh
+npm install threejs-skills three@0.180
+```
 
 The [integration guide](KIT.md) covers copying the [Three.js modules](src), baking your own scene with [Blender](blender) and running the shaders in your game. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the bake, the probe math and the shader side. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, waves and anti-aliasing.
 
@@ -118,13 +143,13 @@ For characters, use [The Lost Storm's animation runtime](skills/threejs-characte
 
 ## Check a hero model
 
-Run this from the repository root with [uv](https://docs.astral.sh/uv/), or with Python 3.10+ and Pillow:
+Run this from the repository root with [uv](https://docs.astral.sh/uv/), or with Python 3.10+ and Pillow.
 
 ```sh
 uv run skills/threejs-game-rendering/scripts/check_glb.py player.glb
 ```
 
-It reads the PNG, JPEG and WebP image sizes and material bindings inside a GLB, and KTX2 header sizes without transcoding. Exit 0 means the requested bindings and sizes passed, 1 means review the material or image, and 2 means invalid input. Use `--material 0` to check one surface. Look at the rendered material too: a blank normal map can pass a size check.
+It reads the PNG, JPEG and WebP image sizes and material bindings inside a GLB, and KTX2 header sizes without transcoding. Exit 0 means the requested bindings and sizes passed, 1 means review the material or image, and 2 means invalid input. Use `--material 0` to check one surface. Inspect the rendered material too. A blank normal map can pass a size check.
 
 ## Built by Mergestorm
 

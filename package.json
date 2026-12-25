@@ -1,7 +1,7 @@
 {
   "name": "threejs-skills",
   "version": "0.1.0",
-  "description": "Three.js skills for rendering, assets, animation, game loops, controls, physics, multiplayer, performance and debugging. Works in Claude Code, Codex and Cursor.",
+  "description": "12 Three.js game development skills for Claude Code, Codex and Cursor. Learn from real browser games with examples of rendering, animation, physics, multiplayer and debugging.",
   "keywords": [
     "threejs",
     "three",
@@ -12,6 +12,12 @@
     "cursor",
     "ai-agents",
     "game-development",
+    "gamedev",
+    "browser-game",
+    "game-physics",
+    "multiplayer",
+    "character-animation",
+    "gltf",
     "webgl",
     "blender",
     "mergestorm"

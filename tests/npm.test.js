@@ -22,19 +22,45 @@ test('the package holds the skills, the kit and the installer, and no demos', ()
   assert.deepEqual(paths.filter(path => /^(docs|example|tests|scripts|\.github)\//.test(path)), []);
 });
 
-test('the command installs from GitHub and forwards its arguments', () => {
+function withInstallerStub(check) {
   const folder = mkdtempSync(join(tmpdir(), 'threejs-skills-'));
   try {
     mkdirSync(join(folder, 'bin'));
     mkdirSync(join(folder, 'node_modules/skills/bin'), { recursive: true });
     copyFileSync(join(root, manifest.bin['threejs-skills']), join(folder, 'bin/threejs-skills.js'));
-    writeFileSync(join(folder, 'package.json'), '{"type":"module"}');
+    writeFileSync(join(folder, 'package.json'), JSON.stringify({ type: 'module', version: manifest.version }));
     writeFileSync(join(folder, 'node_modules/skills/bin/cli.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))');
-    const output = execFileSync(process.execPath, [join(folder, 'bin/threejs-skills.js'), '--agent', 'codex', '-y'], { encoding: 'utf8' });
-    assert.deepEqual(JSON.parse(output), ['add', 'marginsystems/threejs-game-rendering', '--agent', 'codex', '-y']);
+    const run = (...args) => execFileSync(process.execPath, [join(folder, 'bin/threejs-skills.js'), ...args], { cwd: tmpdir(), encoding: 'utf8' }).trim();
+    check(folder, run);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }
+}
+
+test('help and version use the package next to the CLI without starting the installer', () => {
+  withInstallerStub((folder, run) => {
+    const names = readdirSync(join(root, 'skills'), { withFileTypes: true })
+      .filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+    for (const name of names) {
+      mkdirSync(join(folder, 'skills', name), { recursive: true });
+      writeFileSync(join(folder, 'skills', name, 'SKILL.md'), '');
+    }
+    mkdirSync(join(folder, 'skills/threejs-empty'));
+    const help = run('--help');
+    assert.deepEqual([...help.matchAll(/^  (threejs-[\w-]+)$/gm)].map(match => match[1]), names);
+    assert.ok(help.includes('npx threejs-skills --list'));
+    assert.equal(run('-h'), help);
+    assert.equal(run('--version'), manifest.version);
+    assert.equal(run('-v'), manifest.version);
+  });
+});
+
+test('the command installs from GitHub and forwards its arguments', () => {
+  withInstallerStub((folder, run) => {
+    for (const args of [[], ['--list'], ['--skill', 'threejs-performance', '--agent', 'codex', '-y']]) {
+      assert.deepEqual(JSON.parse(run(...args)), ['add', 'marginsystems/threejs-game-rendering', ...args]);
+    }
+  });
 });
 
 test('both entry points resolve by the published name', () => {

@@ -1,6 +1,8 @@
 # Three.js rendering kit
 
-The [example](example/main.js) runs locally with the original crossing's baked light, HDR and asphalt. Run `npm ci`, `npm test`, then `npm run demo` from the repository root. Open [After rain](http://127.0.0.1:41973/example/), pause the camera and tap the puddle twice to see interference. The example is silent. Stop the server with Ctrl+C.
+The npm package includes the runtime and bake scripts. The [After rain demo](https://marginsystems.github.io/threejs-game-rendering/example/) and its [source](https://github.com/marginsystems/threejs-game-rendering/blob/main/example/main.js) use the original crossing's baked light, HDR and asphalt. Pause the camera and tap the puddle twice to see interference.
+
+To run the demo locally, clone the [repository](https://github.com/marginsystems/threejs-game-rendering) and run `npm ci`, `npm test`, then `npm run demo` from its root. Open [the local demo](http://127.0.0.1:41973/example/). The example is silent. Stop the server with Ctrl+C.
 
 ## Reuse the modules
 
@@ -42,7 +44,7 @@ function draw(seconds, focusMetres) {
 
 Use a background Blender 4.4 session with a static scene in Object Mode. Include lights, an illuminated world, buildings and occluders. Omit moving actors and the horizontal floor because the script adds its own diffuse receiver. Work in metres. Three.js (x,y,z) becomes Blender (x,−z,y).
 
-From npm, the scripts are in `node_modules/threejs-skills/blender`. Copy [grid.json](example/grid.json) and adjust origin, spacing and counts in Three.js XYZ. Set atlas to [center X, center Z, width, depth]. Optional height sets world Y, and albedo is the receiver's linear RGB bounce color. Keep probe centers clear of geometry. The output range is calculated from the capture.
+From npm, the scripts are in `node_modules/threejs-skills/blender`. Copy [grid.json](https://github.com/marginsystems/threejs-game-rendering/blob/main/example/grid.json) and adjust origin, spacing and counts in Three.js XYZ. Set atlas to [center X, center Z, width, depth]. Optional height sets world Y, and albedo is the receiver's linear RGB bounce color. Keep probe centers clear of geometry. The output range is calculated from the capture.
 
 ```sh
 blender -b level.blend -t 1 --python-exit-code 1 -P blender/bake.py -- grid.json public/bake 2048 48

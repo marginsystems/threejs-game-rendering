@@ -12,6 +12,15 @@ Use [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) for every T
 - Match HDR lighting, live shadows and contact shadows. Keep the main and reflected views sharp through post-processing. Use 4× MSAA or equivalent. For water, verify moving reflections and interacting waves.
 - Start playtests muted before launch. Check the build in motion at intended resolution and report evidence and gaps.
 
+## Gameplay and debugging
+
+Choose a skill by the symptom. Check where the problem starts before changing a system that only displays it.
+
+- For camera jitter or movement that depends on refresh rate, use [threejs-game-loop](skills/threejs-game-loop/SKILL.md). When only remote players jump, use [threejs-multiplayer-sync](skills/threejs-multiplayer-sync/SKILL.md).
+- For a slow frame, count work across passes with [threejs-performance](skills/threejs-performance/SKILL.md). For duplicate GLB requests or shared materials changing between spawns, use [threejs-asset-loading](skills/threejs-asset-loading/SKILL.md).
+- For missed taps or repeated presses, use [threejs-input-handling](skills/threejs-input-handling/SKILL.md). If one contact deals damage repeatedly, use [threejs-physics-collisions](skills/threejs-physics-collisions/SKILL.md).
+- When the cause is unclear, replay the same inputs with [threejs-debugging](skills/threejs-debugging/SKILL.md) and find the first incorrect tick or event.
+
 ## Maintaining this repository
 
 Keep the skill self-contained. Use relative links inside it. Distinguish the example game's measured settings from project defaults. Test checker changes with both valid and incomplete assets. Keep private workspace instructions and third-party game assets out of this repository.
