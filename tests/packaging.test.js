@@ -41,6 +41,22 @@ test('README navigation and skill examples resolve', () => {
   }
 });
 
+test('Mergestorm README links identify the campaign and each placement', () => {
+  const placements = new Set();
+  const links = [...readme.matchAll(/(?:\]\(|href=")(https:\/\/mergestorm\.ai[^)"\s]*)/g)]
+    .map(([, target]) => new URL(target.replaceAll('&amp;', '&')));
+  assert.ok(links.some(link => link.pathname === '/threejs-skills'));
+  assert.ok(links.some(link => link.pathname === '/open-source'));
+  for (const { searchParams: params, href } of links) {
+    assert.equal(params.get('utm_source'), 'github', href);
+    assert.equal(params.get('utm_medium'), 'readme', href);
+    assert.equal(params.get('utm_campaign'), 'threejs_skills', href);
+    const placement = params.get('utm_content');
+    assert.ok(placement && !placements.has(placement), href);
+    placements.add(placement);
+  }
+});
+
 test('the Claude Code marketplace serves this repository as one plugin', () => {
   assert.equal(marketplace.plugins.length, 1);
   assert.equal(marketplace.plugins[0].name, plugin.name);

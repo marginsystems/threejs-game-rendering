@@ -1,8 +1,8 @@
-<p align="center"><a href="https://mergestorm.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mergestorm-dark.svg"><img src="docs/mergestorm.svg" width="96" alt="Mergestorm logo"></picture></a></p>
+<p align="center"><a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_logo"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mergestorm-dark.svg"><img src="docs/mergestorm.svg" width="96" alt="Mergestorm logo"></picture></a></p>
 
 <h1 align="center">Three.js game development skills</h1>
 
-<p align="center">12 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai">Mergestorm</a>.</p>
+<p align="center">12 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a>
@@ -16,7 +16,7 @@
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
 </p>
 
-Give your coding agent a specific job in a Three.js browser game. [Rendering and motion](#rendering-and-motion) covers baked lighting, realistic assets and characters whose feet stay planted. [Gameplay and debugging](#gameplay-and-debugging) covers problems like a jittery camera, missed inputs and multiplayer lag. Each skill comes from a shipped game.
+Camera jittering? Feet sliding across the floor? **[Find a skill by problem and copy its install command](https://mergestorm.ai/threejs-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=skill_picker)** or browse [rendering and motion](#rendering-and-motion) and [gameplay and debugging](#gameplay-and-debugging) below. Each skill comes from a shipped Three.js game.
 
 ## Install
 
@@ -47,6 +47,8 @@ For Claude Code or Cursor, use `--agent claude-code` or `--agent cursor`. Add `-
 <p align="center"><a href="https://openwebarcade.com/games/spider-simulator"><img src="docs/spider-simulator.jpg" width="800" alt="Spider Simulator: a furry jumping spider with its front legs raised on a sunlit breakfast table"></a></p>
 <p align="center"><sub><a href="https://openwebarcade.com/games/spider-simulator">Spider Simulator</a>, a Three.js game an agent built with three of these skills. Play it free in your browser.</sub></p>
 
+What happens if you swat the spider mid-jump? It used to land on the table still tilted at its jumping angle. [Vortex caught the bug in code review](https://github.com/marginsystems/spider-simulator/pull/8#discussion_r5014053922). [Get free pull request reviews for your open-source game](https://mergestorm.ai/open-source?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=spider_review).
+
 ## The skills
 
 Pick the row that matches the problem. Each name opens the full instructions in `SKILL.md`. If the camera stutters, start with [the game loop](skills/threejs-game-loop/SKILL.md) for local movement, [multiplayer sync](skills/threejs-multiplayer-sync/SKILL.md) for remote players or [performance](skills/threejs-performance/SKILL.md) if the entire frame slows down.
@@ -61,7 +63,7 @@ Pick the row that matches the problem. Each name opens the full instructions in 
 | [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People and creatures on humanoid rigs | A motion runtime for blending, gait, planted feet and interrupted attacks |
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
-See the [rendering guide](https://mergestorm.ai/threejs-skills) for these five skills. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer.
+The [skills guide](https://mergestorm.ai/threejs-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=rendering_guide) includes install commands for each skill. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer.
 
 ### Gameplay and debugging
 
@@ -92,12 +94,12 @@ For local demos, run `npm ci` followed by `npm run demo`, then open `http://127.
 
 | Game | Connection | Play |
 | --- | --- | --- |
-| [Spider Simulator](https://github.com/marginsystems/spider-simulator) | Built with the rendering, sky and photogrammetry skills. [How it was made](https://mergestorm.ai/blog/threejs-game-built-with-agent-skills) | [Open Web Arcade](https://openwebarcade.com/games/spider-simulator) |
+| [Spider Simulator](https://github.com/marginsystems/spider-simulator) | Built with the rendering, sky and photogrammetry skills. [How it was made](https://mergestorm.ai/blog/threejs-game-built-with-agent-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=spider_story) | [Open Web Arcade](https://openwebarcade.com/games/spider-simulator) |
 | [Cockroach Simulator](https://github.com/marginsystems/cockroach-simulator) | The rendering kit was taken out of this game | [Open Web Arcade](https://cockroach-simulator.openwebarcade.com/) |
 | [The Lost Storm](https://github.com/marginsystems/the-lost-storm) | Its motion runtime is the character animation skill | [theloststorm.com](https://theloststorm.com/play/) |
 | [Caldera Run](https://github.com/marginsystems/caldera-run) | Its suspension is the CAD machinery example | [playcalderarun.com](https://playcalderarun.com/) |
 
-Made something with them? Open an issue with a link and we will add it.
+Made a game with these skills? [Share it in an issue](https://github.com/marginsystems/threejs-game-rendering/issues/new) with a playable link and tell us which skill helped.
 
 ## Other install options and updates
 
@@ -153,9 +155,9 @@ It reads the PNG, JPEG and WebP image sizes and material bindings inside a GLB, 
 
 ## Built by Mergestorm
 
-<a href="https://mergestorm.ai"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mergestorm-dark.svg"><img src="docs/mergestorm.svg" width="72" align="left" alt="Mergestorm logo"></picture></a>
+<a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=footer_logo"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/mergestorm-dark.svg"><img src="docs/mergestorm.svg" width="72" align="left" alt="Mergestorm logo"></picture></a>
 
-We use these skills in our own games and update them as we learn. [Mergestorm](https://mergestorm.ai) is a cloud software factory for AI agents: it reviews every pull request to this repository and lands it on `main`. It does the same for your agents' work, and it is [free for open source](https://mergestorm.ai/open-source).
+We use these skills in our own games and update them as we learn. [Mergestorm](https://mergestorm.ai/?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=footer_brand) reviews pull requests in this repository and lands changes on `main`. [Try Vortex for free on a public GitHub repository](https://mergestorm.ai/open-source?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=footer_review).
 
 <br clear="left">
 
