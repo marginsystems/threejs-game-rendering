@@ -10,6 +10,11 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const workflow = readFileSync(join(root, '.github/workflows/npm.yml'), 'utf8');
 
+test('standalone SimReady installs use the rendering kit GLB checker', () => {
+  const checker = name => readFileSync(join(root, 'skills', name, 'scripts/check_glb.py'), 'utf8');
+  assert.equal(checker('threejs-simready'), checker('threejs-game-rendering'));
+});
+
 test('the package holds the skills, the kit and the installer, and no demos', () => {
   const [{ files }] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const paths = files.map(file => file.path);
@@ -18,7 +23,14 @@ test('the package holds the skills, the kit and the installer, and no demos', ()
     .flatMap(entry => [`skills/${entry.name}/SKILL.md`, `skills/${entry.name}/agents/openai.yaml`]);
   const packaged = paths.filter(path => /^skills\/[^/]+\/(SKILL\.md|agents\/openai\.yaml)$/.test(path));
   assert.deepEqual(packaged.sort(), expected.sort());
-  for (const path of ['bin/threejs-skills.js', 'src/index.js', 'blender/bake.py', 'KIT.md', 'README.md', 'LICENSE']) assert.ok(paths.includes(path), `${path} is missing`);
+  const required = [
+    'bin/threejs-skills.js', 'src/index.js', 'blender/bake.py', 'KIT.md', 'README.md', 'LICENSE',
+    'skills/threejs-contact-rigging/assets/contact.js',
+    'skills/threejs-simready/scripts/simready.py',
+    'skills/threejs-simready/scripts/check_glb.py',
+    'skills/threejs-simready/scripts/convert_warehouse.py',
+  ];
+  for (const path of required) assert.ok(paths.includes(path), `${path} is missing`);
   assert.deepEqual(paths.filter(path => /^(docs|example|tests|scripts|\.github)\//.test(path)), []);
 });
 
@@ -63,7 +75,11 @@ test('the command installs from GitHub and forwards its arguments', () => {
   });
 });
 
-test('both entry points resolve by the published name', () => {
+test('all entry points resolve by the published name', async () => {
+  assert.equal(import.meta.resolve('threejs-skills/contact'), new URL('../skills/threejs-contact-rigging/assets/contact.js', import.meta.url).href);
+  const { createGrip, sampleContact } = await import('threejs-skills/contact');
+  assert.equal(typeof createGrip, 'function');
+  assert.equal(typeof sampleContact, 'function');
   assert.equal(import.meta.resolve('threejs-skills'), new URL('../src/index.js', import.meta.url).href);
   assert.equal(import.meta.resolve('threejs-skills/motion'), new URL('../skills/threejs-character-animation/assets/motion/index.js', import.meta.url).href);
 });

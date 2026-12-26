@@ -10,13 +10,21 @@ const plugin = JSON.parse(read('.claude-plugin/plugin.json'));
 const skills = readdirSync(new URL('skills/', root), { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
 
 test('every skill has matching frontmatter and a README link', () => {
-  assert.ok(skills.length >= 12);
+  assert.ok(skills.length >= 14);
   for (const skill of skills) {
     const frontmatter = read(`skills/${skill}/SKILL.md`).split('---')[1];
     assert.match(frontmatter, new RegExp(`^name: ${skill}$`, 'm'));
     assert.match(frontmatter, /^description: \S/m);
     assert.ok(readme.includes(`(skills/${skill}/SKILL.md)`), `${skill} is missing from the README`);
   }
+});
+
+test('README and package descriptions count the installed skills', () => {
+  const { description } = JSON.parse(read('package.json'));
+  assert.ok(description.startsWith(`${skills.length} Three.js `));
+  assert.ok(plugin.description.includes(`with ${skills.length} skills`));
+  assert.ok(readme.includes(`>${skills.length} open-source skills`));
+  assert.ok(readme.includes(`>Browse all ${skills.length}<`));
 });
 
 test('the catalog lists each skill once and the agent guide routes to every skill', () => {

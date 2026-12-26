@@ -1,6 +1,6 @@
 {
   "name": "threejs-skills",
-  "description": "Build and debug Three.js browser games with 12 skills covering rendering, character animation, asset loading, game loops, input, physics, multiplayer and performance.",
+  "description": "Build and debug Three.js browser games with 14 skills covering rendering, NVIDIA SimReady props, character animation, contact rigging, asset loading, game loops, input, physics, multiplayer and performance.",
   "author": {
     "name": "Mergestorm",
     "url": "https://mergestorm.ai"
@@ -8,5 +8,5 @@
   "homepage": "https://mergestorm.ai/threejs-skills",
   "repository": "https://github.com/marginsystems/threejs-game-rendering",
   "license": "MIT",
-  "keywords": ["threejs", "webgl", "game-development", "blender", "agent-skills", "gltf", "character-animation", "game-physics", "multiplayer"]
+  "keywords": ["threejs", "webgl", "game-development", "blender", "agent-skills", "gltf", "character-animation", "inverse-kinematics", "simready", "game-physics", "multiplayer"]
 }

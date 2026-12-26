@@ -1,7 +1,7 @@
 {
   "name": "threejs-skills",
   "version": "0.1.0",
-  "description": "12 Three.js game development skills for Claude Code, Codex and Cursor. Learn from real browser games with examples of rendering, animation, physics, multiplayer and debugging.",
+  "description": "14 Three.js game development skills for Claude Code, Codex and Cursor. Learn from real browser games with examples of NVIDIA SimReady props, contact rigging, rendering, animation, physics, multiplayer and debugging.",
   "keywords": [
     "threejs",
     "three",
@@ -17,6 +17,8 @@
     "game-physics",
     "multiplayer",
     "character-animation",
+    "inverse-kinematics",
+    "simready",
     "gltf",
     "webgl",
     "blender",
@@ -33,6 +35,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.js",
+    "./contact": "./skills/threejs-contact-rigging/assets/contact.js",
     "./motion": "./skills/threejs-character-animation/assets/motion/index.js"
   },
   "bin": {
@@ -63,7 +66,7 @@
     "three": "0.180.0"
   },
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test tests/*.test.js skills/*/scripts/*.test.js",
     "demo": "python3 -m http.server 41973 --bind 127.0.0.1"
   }
 }

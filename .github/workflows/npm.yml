@@ -35,6 +35,8 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm test
+      - name: Check SimReady package selection and file integrity offline
+        run: python3 -B -m unittest discover -s skills/threejs-simready/scripts -p 'test_*.py'
       - id: version
         run: |
           set -euo pipefail
