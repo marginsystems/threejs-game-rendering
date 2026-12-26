@@ -90,6 +90,12 @@ Each of these seven skills includes two TypeScript examples, common mistakes and
 
 For local demos, run `npm ci` followed by `npm run demo`, then open `http://127.0.0.1:41973/example/`, `/example/motion/` or `/example/suspension/`.
 
+## Testing on NVIDIA GPUs
+
+Replay the same turn before and after tuning wet-road reflections. Keep traffic, resolution and anti-aliasing fixed. Compare frame times, then check screenshots from the same point in each run. You should still see the cars reflected in the road and the headlights lighting up the pavement.
+
+You can run this check locally. [Our Rainline walkthrough](https://mergestorm.ai/blog/threejs-cloud-gpu-testing?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=gpu_testing) shows how a coding agent uses MCP to run both builds in Chrome on an NVIDIA L4 through Mergestorm Cloud. Cloud GPU access is limited to approved accounts.
+
 ## Games behind the skills
 
 | Game | Connection | Play |
