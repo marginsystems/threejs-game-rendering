@@ -1,0 +1,7 @@
+interface:
+  display_name: "Procedural Humans (Experimental)"
+  short_description: "Build and animate original Three.js runners"
+  default_prompt: "Use $threejs-procedural-humans to prototype two different code-built human characters and inspect their walk, run, reversal and stop."
+
+policy:
+  allow_implicit_invocation: false
