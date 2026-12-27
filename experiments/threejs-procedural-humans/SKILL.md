@@ -6,6 +6,8 @@ license: MIT
 
 # Procedural humans
 
+The [character animation skill](../../skills/threejs-character-animation/references/code-driven.md) now carries these bodies with its own motion generator and more directions. Use that one for new work.
+
 Keep this experiment local to the requested scene. Leave existing actors, motion defaults and shared installs alone unless the user requests a change.
 
 ## Design the person first

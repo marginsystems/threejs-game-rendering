@@ -1,5 +1,7 @@
 # Use The Lost Storm motion runtime
 
+This runtime plays clips. For walking and running without them see [code-driven locomotion](code-driven.md).
+
 Copy the entire [motion directory](../assets/motion) including its MIT license into the game. Resolve `three` to the same r180 instance as the game. With the repository installed as a package, import from `threejs-skills/motion` instead. No game data or TypeScript build required.
 
 ## Connect a loaded character

@@ -61,7 +61,7 @@ Pick the row that matches the problem. Each name opens the full instructions in 
 | [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) | Any visible sky | Fetches and verifies a 4K photographic HDRI and lines it up with the sun |
 | [threejs-photogrammetry](skills/threejs-photogrammetry/SKILL.md) | Realistic scenery and props | Fetches Poly Haven scans as local GLBs or PBR maps, with size, scale and license checks |
 | [threejs-simready](skills/threejs-simready/SKILL.md) | Manufactured props from NVIDIA SimReady | Search the catalog, verify a USD package and convert warehouse props to PBR GLBs in Blender |
-| [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People and creatures on humanoid rigs | A motion runtime for blending, gait, planted feet and interrupted attacks |
+| [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People who walk, run, strafe and turn | Movement generated from code with planted feet and joint limits, five code-built characters, and a clip runtime for attacks |
 | [threejs-contact-rigging](skills/threejs-contact-rigging/SKILL.md) | Hands sliding off a prop during a carry | Place one or both hands with inverse kinematics and measure how far each palm moves from its grip |
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
@@ -153,7 +153,7 @@ npm install threejs-skills three@0.180
 
 The [integration guide](KIT.md) covers copying the [Three.js modules](src), baking your own scene with [Blender](blender) and running the shaders in your game. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the bake, the probe math and the shader side. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, waves and anti-aliasing.
 
-For characters, use [The Lost Storm's animation runtime](skills/threejs-character-animation/references/runtime.md). Copy [the JS modules and license](skills/threejs-character-animation/assets/motion) or use the package's `/motion` export. For a carried object, import `createGrip` and `sampleContact` from `threejs-skills/contact`. See [the contact rigging guide](skills/threejs-contact-rigging/SKILL.md) for the order of the animation and grip updates.
+For characters, [generate walking and running from code](skills/threejs-character-animation/references/code-driven.md) with the `/locomotion` and `/people` exports. For clips, use [The Lost Storm's animation runtime](skills/threejs-character-animation/references/runtime.md). Copy [the JS modules and license](skills/threejs-character-animation/assets/motion) or use the package's `/motion` export. For a carried object, import `createGrip` and `sampleContact` from `threejs-skills/contact`. See [the contact rigging guide](skills/threejs-contact-rigging/SKILL.md) for the order of the animation and grip updates.
 
 ## Check a hero model
 

@@ -36,7 +36,9 @@
   "exports": {
     ".": "./src/index.js",
     "./contact": "./skills/threejs-contact-rigging/assets/contact.js",
-    "./motion": "./skills/threejs-character-animation/assets/motion/index.js"
+    "./motion": "./skills/threejs-character-animation/assets/motion/index.js",
+    "./locomotion": "./skills/threejs-character-animation/assets/locomotion/index.js",
+    "./people": "./skills/threejs-character-animation/assets/people/person.js"
   },
   "bin": {
     "threejs-skills": "bin/threejs-skills.js"

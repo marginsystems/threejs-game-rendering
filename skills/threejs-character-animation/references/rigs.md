@@ -1,5 +1,7 @@
 # From performance to one playable rig
 
+This page is about characters that play clips. To move one of these rigs without clips, connect it with [`adopt()`](code-driven.md#a-character-made-for-clips).
+
 ## Mixamo character and motion capture
 
 1. Pick a rigged character in [Mixamo](https://helpx.adobe.com/creative-cloud/help/animate-characters-mixamo.html) or upload a permitted human biped. Check shoulders, knees, open hands and weapon pose in the preview. Save one neutral T-pose FBX Binary **With Skin**. Keep that character selected throughout the set.

@@ -82,6 +82,8 @@ test('all entry points resolve by the published name', async () => {
   assert.equal(typeof sampleContact, 'function');
   assert.equal(import.meta.resolve('threejs-skills'), new URL('../src/index.js', import.meta.url).href);
   assert.equal(import.meta.resolve('threejs-skills/motion'), new URL('../skills/threejs-character-animation/assets/motion/index.js', import.meta.url).href);
+  assert.equal(import.meta.resolve('threejs-skills/locomotion'), new URL('../skills/threejs-character-animation/assets/locomotion/index.js', import.meta.url).href);
+  assert.equal(import.meta.resolve('threejs-skills/people'), new URL('../skills/threejs-character-animation/assets/people/person.js', import.meta.url).href);
 });
 
 test('each release takes its patch number from the workflow run, not from what npm lists', () => {
