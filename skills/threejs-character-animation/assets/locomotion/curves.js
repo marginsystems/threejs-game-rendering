@@ -38,7 +38,7 @@ export function through(xs, ys) {
 }
 
 // Quintic from (p0, v0, a0) to (p1, v1, a1) over a span of h, at t in [0, 1].
-function quintic(t, h, p0, v0, a0, p1, v1, a1) {
+export function quintic(t, h, p0, v0, a0, p1, v1, a1) {
   const t2 = t * t,
     t3 = t2 * t,
     t4 = t3 * t,

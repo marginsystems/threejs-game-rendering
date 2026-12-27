@@ -23,6 +23,27 @@ function frame(dt, stick, aim) {
 
 Follow `travel` with the camera, never a bone. For a new person spread a profile and change the proportions as well as the colours. `legs` and `build` run from 0.88 to 1.12 and change the gait too. `gait` takes `bounce`, `arms`, `lean`, `width`, `hips`, `cadence` and `elbow` for personality.
 
+## Jump, hop and leap
+
+```js
+motion.jump(); // 0.35 m, however the character is moving
+motion.jump({ height: 0.5 });
+motion.jump({ height: 0.1, feet: 'left', times: 5 }); // five hops on one leg
+motion.land(); // the next landing is the last one
+motion.airborne; // true while no foot carries weight
+motion.grip; // how well the body can still steer: 1 on the ground, 0.02 to 0.1 in a jump, 0.3 between two hops
+```
+
+`height` is how far the body rises after it has left the floor, in metres. The same call looks different depending on the speed:
+
+- **Standing** it crouches, throws the arms, pushes off with both feet and gives way on landing.
+- **Moving** it waits for the next foot to land, which takes up to one step, pushes off from that one and lands on the other. Then the stride goes on. `times` has no effect here, a leap is always a single one.
+- **`feet: 'left'` or `'right'`** takes off and lands on the same leg. The body moves over that foot first. While moving it hops along.
+
+A body in the air cannot change its way. `mover.update(dt, want, motion.grip)` takes care of that. With your own movement code multiply the steering by `motion.grip`, or the feet land far from the body. A jump asked for in the middle of a landing, a sharp turn or a hard change of speed waits until that is over, usually well under half a second, and a turn asked for during the push happens in the air.
+
+The motion raises the hips by itself. If the physics of your game throws the body up, do not pass that height on as well. For a jump that has to begin on the button press, let the game move the body and use `airborne` and the landing only for the picture. The game decides where a jump may go, there is no collision with walls or ledges in here.
+
 ## A character made for clips
 
 `adopt()` measures the legs and feet of an existing model and drives its bones directly. The model keeps its mesh, skin weights and outfit.
@@ -35,7 +56,7 @@ const motion = new Locomotion(rig.body);
 const mover = createMover();
 
 function frame(dt, want) {
-  mover.update(dt, want);
+  mover.update(dt, want, motion.grip);
   rig.apply(motion.update(dt, mover));
 }
 ```
@@ -60,6 +81,8 @@ A game with its own movement code skips the mover and passes `{ x, z, yaw, vx, v
 5. **Follow-through.** Chest, shoulder, elbow and wrist run 2.5, 4.5, 10 and 16% of a stride behind the pelvis.
 6. **One foothold after the other.** The next spot is chosen at take-off from speed, acceleration and turning. It lies within reach and clear of the other foot, and it moves smoothly when the plan changes. The pelvis waits with a turn until the feet allow it. A leg that runs out of reach leaves early instead of stretching.
 7. **Legs keep clear of each other.** They have a thickness, `girth`, and the one in the air opens at the hip to pass. In a hard change of direction both go wider.
+
+8. **In the air only gravity acts.** A jump is a throw: the push has to supply the speed for the height, the hips follow a parabola, and the landing takes over the speed they come down with. The crouch before it and the give after it are curves through one lowest point, so force never jumps. [leap.js](../assets/locomotion/leap.js) has these paths.
 
 Do not smooth the finished pose. A filter on the joints pulls planted feet along with the body, which is the sliding everybody notices.
 
@@ -93,15 +116,18 @@ console.log(look.report, failures(look.report, TRANSITION));
 
 Pass `girth` to `inspector()` for a body with thicker legs. `balanceInspector()` adds weight and balance, from the bones and the points of the sole that touch the floor.
 
-Run `npm ci && npm test` in the repository after every change. The tests cover eight directions, seven transitions, five bodies and four frame rates, compare the thigh and the weight with measured people, and break the pose on purpose to prove that each check notices. Then watch it at full speed and at a quarter of it, from the side and from the front. Numbers miss a movement that is smooth and wrong.
+Run `npm ci && npm test` in the repository after every change. The tests cover eight directions, seven transitions, twelve jumps, 36 jumps in a turn, random jumps, five bodies and four frame rates, compare the thigh and the weight with measured people, and break the pose on purpose to prove that each check notices. Then watch it at full speed and at a quarter of it, from the side and from the front. Numbers miss a movement that is smooth and wrong.
 
 Known limits, from the same measurements:
 
-- An instant reversal at full speed can still jump. Out of 64 of them 8 passed 1200 degrees/s. The worst we found is 2900, from backwards to forwards. The legs can touch for a moment, by up to 2 cm.
+- An instant reversal at full speed can still jump. Out of 64 of them 8 passed 1200 degrees/s. The worst of those reaches 1900, the worst in random play 3100. The legs can touch for a moment, by up to 3 cm, and by 7 cm in random play.
 - Diagonally backwards at 1.2 to 2 m/s, where a walk becomes a run, the thigh is pushed up to 1.5 times harder than the limit for steady movement.
 - The balance check still finds moments that no body could do: around push-off in a walk the ground would have to push up to 0.6 m outside the shoes, and the first steps into a run need a short pull from the floor.
 - Backwards the body sits lower and takes shorter, quicker steps than people do.
 - A foot in the air can skim the floor by a few centimetres in a walk, most in a sharp turn.
-- Slopes, stairs, jumps, crouching and carrying are not covered.
+- A leap out of a sprint leaves the floor in about a tenth of a second. The shin then changes speed by up to 2300 degrees/s from one sample to the next and the push reaches 7 times the body weight, as in a long jump.
+- A leap out of a run lands stiffer than a standing jump, with little give in the first step.
+- Several jumps a second mixed with turns and changes of speed can still show a single bad frame: a joint a few degrees out of range, legs that touch, or a leg that changes speed at once.
+- Slopes, stairs, ledges, crouching and carrying are not covered.
 
 One character costs about 0.1 ms for each 60 Hz frame on one processor core, before skinning. The bundled bodies deform their clothes on the CPU, so use them for a few characters and not for a crowd.

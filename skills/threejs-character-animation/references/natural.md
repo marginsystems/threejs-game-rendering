@@ -32,6 +32,8 @@ People: [Orendurff 2004](https://pubmed.ncbi.nlm.nih.gov/15685471/). A slow walk
 
 `balanceInspector()` reads the force the ground has to supply for the movement you made. `pull` above zero means that the floor would have to hold the body down. `tip` says how far outside the shoes the ground would have to push. `lean` flags a body that stands still and would fall.
 
+A jump adds one more rule. Without a foot on the floor nothing but gravity moves the centre of mass, so its path is a parabola. `hover` is the force that would be missing: below 0.4 body weights in our standing jumps and hops, up to 1.2 for a moment in a leap out of a run and 1.6 out of a sprint, where the legs still swing hard.
+
 ## Muscles
 
 You do not have to simulate muscles to move like something that has them. Three habits do most of the work:
@@ -50,7 +52,7 @@ You do not have to simulate muscles to move like something that has them. Three 
 - **Clear way.** A foot in the air curves around the standing leg instead of through it.
 - **Let go in time.** A foot lifts before its knee locks, before it leans too far across and before the pelvis has to sink for it.
 
-A movement is then a list of footholds. Walking and running alternate the feet. A hop would use the same foot again and a jump with both feet would plan two at once. Only the first two are implemented.
+A movement is then a list of footholds. Walking and running alternate the feet. A hop uses the same foot again, a jump with both feet plans two at once, and a leap is one long step. The rules above stay the same.
 
 ## Other standards
 

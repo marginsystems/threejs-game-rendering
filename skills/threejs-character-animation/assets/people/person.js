@@ -29,7 +29,7 @@ export function createPerson(options = {}, { x = 0, z = 0, yaw = 0 } = {}) {
     },
     // `want` is { vx, vz, face } in metres per second and radians.
     update(dt, want) {
-      mover.update(dt, want);
+      mover.update(dt, want, motion.grip);
       actor.pose(dt, mover);
     },
     // Use this one when the game already moves the character.

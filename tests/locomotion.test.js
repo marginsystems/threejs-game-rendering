@@ -42,9 +42,9 @@ const SOLE = {
   toe: across(dense([[0.005, -0.022], [0.041, -0.022], [0.075, -0.015], [0.088, 0.002]], 4)),
 };
 
-// Plays [second, command] steps and measures the finished pose. `spoil` edits
+// Plays [second, command] steps and [second, jump] leaps and measures the finished pose. `spoil` edits
 // the bones after the solver, the way a broken game would.
-function play(steps, seconds, { body = {}, hz = 120, warm = 0, spoil, each } = {}) {
+function play(steps, seconds, { body = {}, hz = 120, warm = 0, leaps = [], spoil, each } = {}) {
   const rig = createRig(body),
     motion = new Locomotion(rig.body),
     mover = createMover(),
@@ -53,7 +53,8 @@ function play(steps, seconds, { body = {}, hz = 120, warm = 0, spoil, each } = {
   let want = go(0);
   for (let i = 0; i < seconds * hz; i++) {
     for (const [at, command] of steps) if (Math.round(at * hz) === i) want = command;
-    mover.update(1 / hz, want);
+    for (const [at, leap] of leaps) if (Math.round(at * hz) === i) motion.jump(leap);
+    mover.update(1 / hz, want, motion.grip);
     rig.apply(motion.update(1 / hz, mover));
     spoil?.(rig, i, motion);
     if (i < warm * hz) continue;
@@ -208,6 +209,109 @@ test('the weight moves over the feet as it does in people', () => {
   // The same body 30 cm in front of its feet would fall on its face.
   const falls = weigh([[0, go(0)]], 3, 1, 0.3);
   assert.ok(falls.lean > 0.01, `a falling pose is caught, ${falls.lean}`);
+});
+
+// Standing, on both feet or on one, and out of a walk or a run. `hover` is the
+// force on a body in the air that gravity does not explain, `peak` the hardest
+// landing or push in body weights.
+const LEAPS = {
+  'on the spot': [0, { height: 0.35 }],
+  'high, on the spot': [0, { height: 0.55 }, { snap: 1300 }],
+  'four in a row': [0, { height: 0.2, times: 4 }],
+  'five hops on the left leg': [0, { height: 0.1, feet: 'left', times: 5 }],
+  'three hops on the right leg': [0, { height: 0.18, feet: 'right', times: 3 }, { snap: 1300, jerk: 330 }],
+  'hops while walking': [1, { height: 0.1, feet: 'left', times: 5 }],
+  'out of a walk': [1.3, { height: 0.3 }],
+  'out of a run': [3.5, { height: 0.3 }, { hover: 1.2 }],
+  'low, out of a run': [3, { height: 0.15 }, { hover: 0.7 }],
+  // A long jumper leaves the board in a tenth of a second.
+  'out of a sprint': [6, { height: 0.4 }, { snap: 1700, jerk: 450, hover: 1.6, peak: 8 }],
+  sideways: [1.5, { height: 0.25 }, { hover: 0.5 }, 90],
+  backwards: [1.5, { height: 0.2 }, { hover: 0.5 }, 180],
+};
+for (const [name, [speed, leap, more, direction]] of Object.entries(LEAPS))
+  test('jumps ' + name, () => {
+    const heights = [];
+    let look, flying, floor;
+    const report = play([[0, go(speed, direction)]], 6, {
+      leaps: [[1.5, leap]],
+      each: ({ rig, motion }) => {
+        look ??= balanceInspector(rig.bones);
+        look.sample(1 / 120, contacts(rig.bones));
+        const { y } = centreOfMass(rig.bones),
+          now = motion.airborne && !!(motion.leap ?? motion.bound);
+        if (now && !flying) heights.push(0), (floor = y);
+        if (now) heights.push(Math.max(heights.pop(), y - floor));
+        flying = now;
+      },
+    });
+    const { hover, peak, ...limits } = { ...TRANSITION, hover: 0.4, peak: 6.6, ...more };
+    assert.deepEqual(failures(report, limits), []);
+    assert.equal(heights.length, leap.times ?? 1, 'times in the air');
+    for (const top of heights) assert.ok(Math.abs(top - leap.height) < 0.01 + 0.1 * leap.height, `rises ${top.toFixed(3)} m instead of ${leap.height}`);
+    assert.ok(look.report.hover < hover, `force in the air ${look.report.hover}`);
+    assert.ok(look.report.peak < peak, `lands or pushes with ${look.report.peak} times the weight`);
+  });
+
+// Before the jump, during the push and in the air, on the spot, at a walk and at
+// a run, with both feet and hopping.
+test('jumps while turning', () => {
+  const leaps = [{ height: 0.3 }, { height: 0.15, feet: 'left', times: 2 }];
+  for (const speed of [0, 1.3, 3.5])
+    for (const turn of [45, 90])
+      for (const start of [1, 1.4, 1.7])
+        for (const leap of leaps) {
+          const report = play([[0, go(speed)], [start, go(speed, turn, turn)]], 4.5, { leaps: [[1.3, leap]] });
+          const limits = { ...TRANSITION, slide: 0.07, clash: 0.03, snap: 1700, range: 1, jerk: 500 };
+          assert.deepEqual(failures(report, limits), [], `${speed} m/s, ${turn} degrees at ${start} s, ${leap.feet ?? 'both'}`);
+        }
+});
+
+test('no jump is forgotten, whether the body stands, sets off or stops', () => {
+  for (const speed of [0, 0.2, 0.35, 0.5, 0.8, 1.5, 3.5])
+    for (const direction of [0, 90, 180])
+      for (const feet of [undefined, 'left', 'right'])
+        for (const [before, after] of [[speed, speed], [0, speed], [speed, 0]]) {
+          let up = false;
+          play([[0, go(before, direction)], [2, go(after, direction)]], 4.2, {
+            leaps: [[2, { height: 0.25, feet }]],
+            each: ({ motion }) => (up ||= motion.airborne && !!(motion.leap ?? motion.bound)),
+          });
+          assert.ok(up, `${before} to ${after} m/s, ${direction} degrees, ${feet ?? 'both'}`);
+        }
+});
+
+test('no jump when none is asked for', () => {
+  play([[0, go(0)]], 2, { leaps: [[0.5, { times: 0 }]], each: ({ motion }) => assert.ok(!motion.airborne && !motion.leap) });
+});
+
+// Nobody plays like this. The body still has to stay in one piece.
+test('random jumps, turns and changes of speed', () => {
+  for (let run = 0; run < 24; run++) {
+    let seed = run * 7919 + 13;
+    const random = () => (seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff,
+      pick = (list) => list[Math.floor(random() * list.length)],
+      steps = [],
+      leaps = [];
+    for (let t = 0; t < 10; t += 0.5 + random()) steps.push([t, go(random() * 6, random() * 360, random() < 0.5 ? 0 : random() * 360)]);
+    for (let t = 0.3; t < 10; t += 0.3 + random()) leaps.push([t, { height: 0.05 + 0.5 * random(), feet: pick([undefined, undefined, 'left', 'right']), times: 1 + Math.floor(random() * 3) }]);
+    const report = play(steps, 10, {
+      hz: pick([30, 60, 120, 144]),
+      body: { legs: 0.88 + 0.24 * random() },
+      leaps,
+      each: ({ motion }) => {
+        const { y } = motion.pose.position;
+        assert.ok(y > 0.35 && y < 1.9, `run ${run}: hips at ${y}`);
+      },
+    });
+    assert.ok(report.sink < 0.02, `run ${run} sinks ${report.sink}`);
+    assert.ok(report.range < 20, `run ${run} bends ${report.rangeJoint} ${report.range} degrees too far`);
+  }
+});
+
+test('a jump that is called off ends with the next landing', () => {
+  const { motion } = play([], 3, { leaps: [[0.5, { height: 0.15, times: 50 }]], each: ({ motion }) => motion.time > 2 && motion.land() });
+  assert.ok(!motion.airborne && !motion.leap);
 });
 
 test('a reset leaves nothing of the movement before', () => {

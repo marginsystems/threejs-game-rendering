@@ -2,11 +2,12 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { clamp, follow, lerp, smooth, smoothest, softPlus, wrap01, wrapAngle } from './curves.js';
 import { FOOTING, LEG_SHAPE, closest, foothold, sidestep } from './footing.js';
 import { GRAVITY, REFERENCE_LEG, flight, gaitAt } from './gaits.js';
+import { ballistic, deepest, glide, rebound, sinks, touchdown, windup } from './leap.js';
 import { LIMITS, RAD, limit } from './limits.js';
 import { BONES } from './pose.js';
 
-// Code-driven walking and running for a biped. There are no clips and no pose
-// filter. One phase clock runs both legs, the trunk and the arms.
+// Code-driven walking, running and jumping for a biped. There are no clips and
+// no pose filter. One phase clock runs both legs, the trunk and the arms.
 //
 //   stance  the foot is locked to a point in the world and rolls from heel to
 //           ball to toe. Inverse kinematics bends the knee to reach it.
@@ -32,6 +33,7 @@ const FEEL = {
   lead: 0.1, // seconds of turning a foot is placed ahead of the body
   openIn: 42 * RAD, // the pelvis turns this far past a standing foot, over its inside
   openOut: 58 * RAD, // and away from it
+  slip: 0.045, // seconds over which a leg in the air takes over a new plan
   wait: 0.05,
   intent: 0.22, // seconds the hips look ahead
   hips: 0.12, // turning the pelvis towards the direction of travel
@@ -70,6 +72,42 @@ const FEEL = {
   lock: 4, // degrees of knee bend a standing leg is about to have left when it lifts
   cross: 16, // degrees a standing leg may lean across the body before it lifts
 };
+// Jumping and hopping. Lengths are for a leg of 0.93 m.
+const LEAP = {
+  depth: [0.1, 0.5, 0.3], // crouch: the least, more per metre of height, the most
+  absorb: [0.05, 0.42, 0.26], // the same for the landing
+  one: 0.62, // a single leg bends less
+  toes: 50, // degrees the heel is up at take-off
+  ball: 16, // and at touchdown
+  off: 17, // degrees of knee flexion at take-off
+  on: 22, // and at touchdown
+  pushed: 27, // the same at the take-off of a leap, where the body moves on
+  force: 2.4, // times gravity a leg pushes a leap up with at most
+  heel: 0.8, // share of the crouch at which the heels start to rise
+  hop: 0.27, // seconds on the floor between two hops, more for higher ones
+  sink: [0.27, 0.19], // metres the legs give at most between two of them, both legs or one
+  over: 0.9, // how far the body moves over a single foot
+  back: 0.42, // metres the hips go back for each metre they go down
+  bow: 2, // radians the trunk bends forward for each metre
+  coast: 0.028, // seconds a joint takes to stop after the push
+  land: 0.2, // share of the joint speed of the landing a leg already has
+  stride: 0.42, // longest push from one step, in seconds
+  behind: 0.42, // of the leg length, how far a foot may trail as it leaves
+  pace: 2.6, // a leap uses at least the stride of this speed
+  spin: 6, // radians per second a body turns in the air at most
+  turn: 0.3, // share of the usual room for a turn while the feet push
+  twist: 1, // radians the shoulders may turn ahead of the hips
+  patience: 0.5, // seconds a jump waits for a turn to end
+  steady: 7, // m/s² of speeding up or braking at which it waits as well
+  still: 1.5, // the same for a jump on the spot
+  risen: 0.05, // metres below standing at which a landing counts as over
+  shortest: 0.16, // seconds a foot needs at least to push the body up again
+  single: 0.4, // metres one leg can throw a body up at most
+  fast: 2, // hopping along on one leg ends at this speed
+  moving: 0.5, // from this speed on a jump comes out of a step
+};
+const HANG = { flex: 14, knee: 78, ankle: 14 }; // the leg that does not hop
+const TRAIL = { flex: -10, knee: 62, ankle: 20 }; // the leg behind as a leap comes down
 // What the arms and the trunk do while standing. They ease from here into the
 // gait and from one gait into another.
 const REST = { shoulder: 1.5, shoulderSwing: 0, elbow: 11, elbowSwing: 0, abduct: 6.5, inward: 9, lean: 0, chestYaw: 0 };
@@ -108,14 +146,14 @@ const FLEX = 0,
   COUNT = 8;
 
 function decodeLeg(a, yaw, thigh, shin, foot, toe) {
-  thigh.setFromAxisAngle(Y, yaw).multiply(qa.setFromEuler(e.set(-a[FLEX], a[TWIST], a[ABDUCT], 'ZXY')));
+  thigh.setFromAxisAngle(Y, yaw).multiply(qa.setFromEuler(e.set(-a[FLEX], a[TWIST], a[ABDUCT], 'XZY')));
   shin.copy(thigh).multiply(qa.setFromAxisAngle(X, a[KNEE]));
   foot.copy(shin).multiply(qa.setFromEuler(e.set(a[ANKLE], a[FOOT_YAW], a[ROLL], 'XZY')));
   toe.copy(foot).multiply(qa.setFromAxisAngle(X, -a[TOE]));
 }
 function encodeLeg(a, yaw, thigh, knee, foot, toe) {
   qa.setFromAxisAngle(Y, -yaw).multiply(thigh);
-  e.setFromQuaternion(qa, 'ZXY');
+  e.setFromQuaternion(qa, 'XZY');
   a[FLEX] = -e.x;
   a[ABDUCT] = e.z;
   a[TWIST] = e.y;
@@ -157,6 +195,7 @@ export class Locomotion {
       angles: new Float64Array(COUNT),
       history: [new Float64Array(COUNT), new Float64Array(COUNT), new Float64Array(COUNT)],
       start: new Float64Array(COUNT),
+      hang: Array.from({ length: COUNT }, () => ({ x: 0, v: 0 })),
       rate: new Float64Array(COUNT),
       path: new Float64Array(COUNT),
       bend: new Float64Array(COUNT),
@@ -169,6 +208,8 @@ export class Locomotion {
       target: { x: 0, z: 0, yaw: 0 },
       planned: [{ x: 0, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }],
       fresh: false,
+      hand: 0, // ticks for which a new plan is still being taken over
+      slip: Array.from({ length: COUNT }, () => ({ x: 0, v: 0, was: 0, rate: 0 })),
       shift: { x: 0, v: 0 },
       pivot: { x: 0, v: 0 },
       bow: { x: 0, v: 0 },
@@ -179,6 +220,11 @@ export class Locomotion {
       px: 0,
       pz: 0,
       held: 0,
+      p: 0,
+      hung: false,
+      since: 0,
+      high: 0,
+      dash: { x: 0, z: 0 },
     });
     this.legs = [side(1, 0), side(-1, 0.5)];
     this.reset(x, z, yaw);
@@ -212,6 +258,12 @@ export class Locomotion {
     this.stretch = 0;
     this.travel = 0;
     this.lastYaw = yaw;
+    this.asked = this.leap = this.bound = this.path = null;
+    this.clock = this.low = this.base = 0;
+    this.heights = [0, 0, 0];
+    this.over = { x: 0, v: 0 };
+    this.swing = { x: 0, v: 0 };
+    this.fold = { x: 0, v: 0 };
     for (const leg of this.legs) {
       leg.swinging = false;
       leg.pivot.x = leg.pivot.v = leg.shift.x = leg.shift.v = leg.held = leg.pitch = 0;
@@ -246,6 +298,31 @@ export class Locomotion {
     return this.pose;
   }
 
+  // Jump `height` metres off the toes. Standing, both feet push and land, moving
+  // one foot pushes and the other one lands. 'left' and 'right' hop on that
+  // foot, or leap off it at a run. A jump starts with the
+  // next foot that can push and lands where the body is going to be. `times`
+  // repeats a jump on the spot or a hop without a rest. A leap out of a walk or
+  // a run goes back to the stride, so it is always a single one.
+  jump({ height = 0.35, feet = 'any', times = 1 } = {}) {
+    if (!(times >= 1)) return;
+    this.asked = { since: this.time, height: clamp(height, 0.02, 0.8), times, feet: feet === 'left' ? [this.legs[0]] : feet === 'right' ? [this.legs[1]] : this.legs };
+  }
+  // The next landing is the last one.
+  land() {
+    this.asked = null;
+    if (this.leap) this.leap.times = 1;
+  }
+  get airborne() {
+    return this.legs.every((leg) => leg.swinging);
+  }
+  // How well the body can still change its way. From the push to the landing
+  // there is nothing to steer with, between two hops there is a little.
+  get grip() {
+    if (this.leap && this.leap.stage !== 'air') return this.leap.landed ? 0.3 : this.leap.away ? 0.1 : 0.02;
+    return this.leap || this.bound ? 0.1 : 1;
+  }
+
   // Hip to ankle with the knee bent by so many degrees.
   #span(degrees) {
     const { thigh, calf } = this.body;
@@ -266,7 +343,7 @@ export class Locomotion {
 
   // Pelvis at a phase and root position. A pure function, so a landing can be
   // solved against the pelvis as it will be at that moment.
-  #pelvis(phase, x, z, yaw, out, drop = this.drop.x) {
+  #pelvis(phase, x, z, yaw, out, drop = this.drop.x, later = 0) {
     const g = this.gait,
       on = this.engaged.x,
       half = g.duty / 2,
@@ -274,17 +351,23 @@ export class Locomotion {
     const support = lerp(0.31, half, g.run);
     const wave =
       g.walkBounce * cos(2 * (phase - 0.31)) + (g.run > 0 ? g.run * flight(phase, g.duty, g.cadence) : 0);
-    const height =
-      this.leg * lerp(0.996, g.hipHeight, on) + this.style.bounce * on * wave - drop;
+    // A jump sets the height itself. After the landing it fades out of the gait.
+    const y = this.path ? this.path.at(this.clock + later) : 0,
+      set = this.leap || this.bound,
+      deep = Math.max(0, this.base - y),
+      low = (deep * deep) / (deep + 0.02),
+      height = this.leg * lerp(0.996, g.hipHeight, set ? 0 : on) + (set ? 0 : this.style.bounce * on * wave) - (this.leap ? 0 : drop) + y;
+    if (later === 0) this.low = low;
     out.yaw = yaw - on * this.style.hips * g.pelvisYaw * RAD * cos(phase - lerp(0, -0.05, g.run));
     out.list = on * this.style.hips * g.pelvisList * RAD * cos(phase - lerp(0.13, half, g.run));
-    out.tilt = (on * g.pelvisTilt + 0.35 * (this.leanPitch / RAD)) * RAD + on * 1.2 * RAD * cos(2 * (phase - 0.05));
-    const sway = on * g.sway * cos(phase - support) + this.idleSway;
-    const lift = this.leg * 0.32,
+    out.tilt = (on * g.pelvisTilt + 0.35 * (this.leanPitch / RAD)) * RAD + on * 1.2 * RAD * cos(2 * (phase - 0.05)) + 0.5 * LEAP.bow * low;
+    const sway = on * g.sway * cos(phase - support) + this.idleSway + this.over.x;
+    const back = LEAP.back * low,
+      lift = this.leg * 0.32,
       s = Math.sin(yaw),
       c = Math.cos(yaw);
     out.q.setFromEuler(e.set(out.tilt, out.yaw, out.list, 'YXZ'));
-    out.p.set(x + c * sway + lift * this.leanX.x, height, z - s * sway + lift * this.leanZ.x);
+    out.p.set(x + c * sway - s * back + lift * this.leanX.x, height, z - s * sway - c * back + lift * this.leanZ.x);
     out.p.y -= hip[1];
     out.drop = drop;
     return out;
@@ -395,8 +478,11 @@ export class Locomotion {
     const dx = o.ankle.x - va.x,
       dz = o.ankle.z - va.z,
       flat = Math.hypot(dx, dz),
-      high = va.y + pelvis.drop - FEEL.give * this.scale - o.ankle.y,
-      most = Math.sqrt(Math.max(0.01, this.reach ** 2 - high ** 2)),
+      // The pelvis comes down a little for a wide step. Out of a leap it falls
+      // already, there the leg has to reach by itself and with a bent knee.
+      falling = !!(this.bound || this.leap),
+      high = va.y + pelvis.drop - (falling ? 0 : FEEL.give * this.scale) - o.ankle.y,
+      most = Math.sqrt(Math.max(0.01, (falling ? this.#span(LEAP.on) : this.reach) ** 2 - high ** 2)),
       back = softPlus(flat - most, 0.03 * this.scale) / Math.max(flat, 1e-6);
     spot.x -= dx * back;
     spot.z -= dz * back;
@@ -422,7 +508,9 @@ export class Locomotion {
     out.z = root.z + this.vz.x * t + this.vz.v * far;
     out.vx = this.vx.x + this.vx.v * k;
     out.vz = this.vz.x + this.vz.v * k;
-    out.yaw = heading + clamp(this.turn.x * k * 1.6, -1.1, 1.1);
+    // In a jump the hips turn by themselves and come to rest for the landing.
+    const jump = this.leap || this.bound;
+    out.yaw = heading + (jump ? this.pelvisYaw.v * FEEL.wait * (1 - Math.exp(-t / FEEL.wait)) : clamp(this.turn.x * k * 1.6, -1.1, 1.1));
     return out;
   }
 
@@ -471,8 +559,13 @@ export class Locomotion {
     follow(this.vx, root.vx, dt, FEEL.tempo);
     follow(this.vz, root.vz, dt, FEEL.tempo);
     // The body has weight, so it turns a moment after the game does.
-    const goal = root.yaw;
-    root = { ...root, yaw: follow(this.facing, this.facing.x + wrapAngle(goal - this.facing.x), dt, FEEL.facing) };
+    let goal = this.facing.x + wrapAngle(root.yaw - this.facing.x);
+    if (this.leap || this.bound) {
+      // While a jump holds the hips the shoulders do not run ahead of them.
+      const hips = this.pelvisYaw.x - this.hips.x + TAU * Math.round((this.facing.x - this.pelvisYaw.x + this.hips.x) / TAU);
+      goal = clamp(goal, hips - LEAP.twist, hips + LEAP.twist);
+    }
+    root = { ...root, yaw: follow(this.facing, goal, dt, FEEL.facing) };
     const spin = wrapAngle(root.yaw - this.lastYaw) / dt;
     this.lastYaw = root.yaw;
     follow(this.turn, clamp(spin, -14, 14), dt, 0.05);
@@ -514,7 +607,7 @@ export class Locomotion {
     // Nobody walks into a run. The first step already belongs to the pace the
     // body is speeding up to.
     const surge = Math.hypot(this.vx.x + FEEL.surge * this.vx.v, this.vz.x + FEEL.surge * this.vz.v) - speed;
-    follow(this.surge, Math.max(0, surge), dt, 0.05);
+    follow(this.surge, Math.max(0, surge, this.bound ? LEAP.pace * Math.sqrt(this.scale) - speed : 0), dt, 0.05);
     gaitAt(speed + this.surge.x, this.leg, forward, g);
     // Speeding up and braking take quicker, shorter steps. So does a leg that is
     // running out of reach.
@@ -542,23 +635,49 @@ export class Locomotion {
     const cut = smooth(force / 4 + Math.abs(this.turn.x) / 4);
     follow(this.cutting, cut, dt, cut > this.cutting.x ? 0.03 : 0.2);
     this.travel = speed;
-    this.#schedule(dt, root, heading, speed);
+    if (this.path) {
+      this.clock += dt;
+      if (!this.leap && !this.bound && this.clock >= this.path.time) this.path = null;
+    }
+    if (this.asked && !this.leap && !this.bound) this.#ready(speed, root, heading);
+    if (!this.leap) this.#schedule(dt, root, heading, speed);
     const on = follow(this.engaged, this.active ? 1 : 0, dt, FEEL.engage);
     const rest = 1 - on;
     this.idleSway = rest * 0.009 * this.scale * (Math.sin(this.time * 0.61) + 0.5 * Math.sin(this.time * 0.97 + 1));
 
+    const pelvis = this.leap ? this.#fly(dt, root, heading) : this.#stride(dt, root, heading, speed);
+    for (const leg of this.legs) {
+      const old = leg.history.pop();
+      old.set(leg.angles);
+      leg.history.unshift(old);
+      leg.pitches.pop();
+      leg.pitches.unshift(leg.pitch);
+    }
+    this.#upper(root, heading, pelvis, dt);
+    this.pose.position.copy(pelvis.p);
+    this.pose.world.hips.copy(pelvis.q);
+    this.heights.pop();
+    this.heights.unshift(pelvis.p.y + this.body.hip[1] - this.leg * 0.996);
+  }
+
+  // One step of walking, running or standing.
+  #stride(dt, root, heading, speed) {
+    const g = this.gait;
+    follow(this.over, 0, dt, 0.14);
     // Feet first: landings, take-offs and the plan for the leg in the air.
     for (const leg of this.legs) {
       const p = wrap01(this.phase + leg.offset);
       if (leg.swinging) {
-        const s1 = (p - leg.from) / (1 - leg.from);
-        if (p < leg.from - 1e-9 || s1 >= 1) {
+        const s1 = this.bound ? this.#share(leg) : (p - leg.from) / (1 - leg.from);
+        if (p < leg.p - 0.5 || (!this.bound && s1 >= 1)) {
           leg.swinging = false;
           Object.assign(leg, leg.target);
           leg.pivot.x = leg.pivot.v = leg.held = leg.shift.x = leg.shift.v = 0;
-        } else leg.s = s1;
-      } else if (this.active && p >= g.duty && this.lifting !== leg) {
+          if (leg === this.bound?.other && this.bound.air) this.#settle(root, heading);
+        } else leg.s = Math.min(s1, 1);
+      } else if (this.active && this.lifting !== leg && (p >= g.duty || (leg === this.bound?.other && this.#spent(leg, leg.history[1])))) {
         this.#lift(leg, p, dt);
+        if (leg === this.bound?.other) this.#reach(0);
       }
       leg.p = p;
     }
@@ -573,7 +692,9 @@ export class Locomotion {
       } else {
         this.#twist(leg, heading, dt);
         const clock = leg.p / g.duty,
-          u = clock + follow(leg.shift, this.#progress(leg, clock, root, heading, speed) - clock, dt, FEEL.shift);
+          // The push of a leap keeps its own time.
+          lag = leg === this.bound?.leg ? 0 : this.#progress(leg, clock, root, heading, speed) - clock,
+          u = clock + follow(leg.shift, lag, dt, FEEL.shift);
         // No foot rolls faster than a sprinter's push-off.
         const roll = this.#pitch(u) - leg.pivot.x,
           most = FEEL.roll * dt;
@@ -597,7 +718,7 @@ export class Locomotion {
         const sag = this.#soon(leg, root, heading),
           far = late || short > lerp(0.05, 0.014, g.run) * this.leg || sag > FEEL.sag * this.leg || u > 1.12;
         // A foot that has only just landed stays, unless the other one stands too.
-        if (this.active && leg.p > (other.swinging ? FEEL.stay : FEEL.leave) * g.duty && (strained || (far && (g.run > 0.5 || !other.swinging)))) {
+        if (this.active && !this.bound && leg.p > (other.swinging ? FEEL.stay : FEEL.leave) * g.duty && (strained || (far && (g.run > 0.5 || !other.swinging)))) {
           this.#lift(leg, leg.p, dt, smooth(short / (0.04 * this.leg)));
           need = Math.max(need, this.#plan(leg, root, heading, dt));
           continue;
@@ -605,7 +726,8 @@ export class Locomotion {
         need = Math.max(need, softPlus(short, FEEL.reach), sag);
       }
     }
-    need = Math.min(need, this.leg * 0.2);
+    // Nothing on the floor holds the pelvis in a leap.
+    need = this.bound?.air ? 0 : Math.min(need, this.leg * 0.2);
     const before = this.drop.x;
     follow(this.drop, need, dt, FEEL.settle[need > before ? 0 : 1]);
     // A planted foot never lets go. What the knee cannot give, the pelvis does.
@@ -618,31 +740,477 @@ export class Locomotion {
     const pelvis = this.#pelvis(this.phase, root.x, root.z, heading, pelvisNow);
 
     for (const leg of this.legs) if (!leg.swinging) this.#plant(leg, pelvis, dt);
-    for (const leg of this.legs) {
-      if (leg.swinging) this.#swing(leg, root, heading, pelvis, dt);
-      const old = leg.history.pop();
-      old.set(leg.angles);
-      leg.history.unshift(old);
-      leg.pitches.pop();
-      leg.pitches.unshift(leg.pitch);
+    for (const leg of this.legs) if (leg.swinging) this.#swing(leg, root, heading, pelvis, dt);
+    return pelvis;
+  }
+
+  // Start a jump once its feet are on the floor. A foot that stands alone gets
+  // the weight first, then the other one lifts.
+  #ready(speed, root, heading) {
+    const { feet, times, since } = this.asked,
+      height = Math.min(this.asked.height, feet.length < 2 && speed <= LEAP.moving ? LEAP.single * this.scale : Infinity),
+      moving = speed > LEAP.moving * (feet.length < 2 ? 0.6 : 1),
+      // A step pushes for as long as the foot stands, so start with a new one.
+      fresh = feet.find((leg) => !leg.swinging && leg.p < 0.12 * this.gait.duty);
+    if (moving ? !fresh : feet.some((leg) => leg.swinging)) return;
+    // Nobody takes off in the middle of a sharp turn or change of speed. A body
+    // that is only setting off leaps out of its first step instead.
+    const gain = Math.hypot(this.vx.v, this.vz.v),
+      sharp = Math.abs(this.turn.x) > 1.5 || Math.abs(this.lag) > 0.3 || gain > LEAP.steady;
+    if (!moving && gain > LEAP.still) return;
+    if (sharp && this.time - since < LEAP.patience) return;
+    // First the legs catch the last landing. A single one stands up again too.
+    if (this.path) {
+      if (this.clock < this.path.down) return;
+      if ((moving || feet.length < 2) && this.heights[0] < -LEAP.risen * this.scale) return;
     }
-    this.#upper(root, heading, pelvis, dt);
-    this.pose.position.copy(pelvis.p);
-    this.pose.world.hips.copy(pelvis.q);
+    // To hop on the spot the body first comes to rest near that foot.
+    if (feet.length < 2 && !moving) {
+      if (Math.hypot(feet[0].x - root.x, feet[0].z - root.z) > 0.24 * this.scale) return;
+      if (speed > 0.5 * LEAP.moving && this.time - since < 2 * LEAP.patience) return;
+    }
+    const [y, y1, y2] = this.heights,
+      now = [y, (y - y1) / STEP, clamp((y - 2 * y1 + y2) / STEP ** 2, -GRAVITY, 2 * GRAVITY)];
+    const before = [this.clock, this.drop.x, this.drop.v];
+    this.clock = 0;
+    this.drop.x = this.drop.v = 0;
+    // Nobody hops along at a run. It becomes a leap off that foot.
+    // Sideways and backwards that is so from a lower speed on.
+    const along = Math.max(0, this.vx.x * Math.sin(heading) + this.vz.x * Math.cos(heading)) / Math.max(speed, 0.1),
+      fast = LEAP.fast * Math.sqrt(this.scale) * (0.5 + 0.5 * along);
+    if (moving && (feet.length > 1 || speed > fast)) {
+      // A foot that is too far behind already cannot push. The next one can.
+      if (this.#bound(fresh, height, now, speed, root, heading, this.time - since < 2 * LEAP.patience)) this.asked = null;
+      else [this.clock, this.drop.x, this.drop.v] = before;
+      return;
+    }
+    this.asked = null;
+    const one = feet.length < 2,
+      size = this.scale * (one ? LEAP.one : 1),
+      crouch = ([least, more, most]) => size * Math.min(most, least + more * height),
+      // The faster it goes, the shorter the foot can stay below the body.
+      speedUp = Math.sqrt(2 * GRAVITY * height),
+      hop = Math.min((LEAP.hop + 0.35 * height) * Math.sqrt(this.scale), sinks(LEAP.sink[one ? 1 : 0] * this.scale, speedUp)),
+      floor = Math.min(hop, (2 * LEAP.behind * this.leg) / Math.max(speed, 0.1)),
+      // The body passes over the foot while it hops along.
+      away = moving ? Math.min((speed * floor) / 2, LEAP.behind * this.leg) : 0,
+      low = this.#stand(LEAP.ball, LEAP.on, away);
+    // From two feet the body first moves over the one that hops.
+    const shift = one && !moving && this.legs.every((leg) => !leg.swinging);
+    this.leap = {
+      feet, one, times, height,
+      away,
+      side: one ? feet[0].sign * LEAP.over * this.body.hip[0] * 1.08 : 0,
+      depth: crouch(LEAP.depth),
+      absorb: crouch(LEAP.absorb),
+      knee: moving ? LEAP.pushed : LEAP.off,
+      toes: LEAP.toes,
+      spent: false,
+      off: [0, speedUp, -GRAVITY],
+      low,
+      stage: shift ? 'shift' : 'floor',
+      hop,
+      strike: moving ? Math.max(0, fresh.pitch) : 0,
+      landed: false,
+    };
+    for (const leg of this.legs) leg.hung = false;
+    this.active = false;
+    this.base = 0;
+    if (moving) this.path = this.#again(now, floor, root, heading);
+    else this.path = shift ? { time: Infinity, at: () => y } : this.#crouch(now, root, heading);
+  }
+
+  // A leap out of a walk or a run is a stride with a longer time in the air. The
+  // clock of the gait keeps running, only slower while nothing touches the floor.
+  #bound(leg, height, now, speed, root, heading, choosy) {
+    const g = this.gait;
+    // The push is over when the foot is as far behind as a leg can reach.
+    const { ankle } = this.#roll(leg, g.offPitch * -RAD, scratch),
+      foot = { x: ankle.x, y: ankle.y, z: ankle.z },
+      most = Math.min(LEAP.stride * Math.sqrt(this.scale) * (1 - 0.35 * g.back), (g.duty - leg.p) / g.cadence);
+    let time = most,
+      behind = 0;
+    for (let i = 0; i < 6; i++) {
+      const at = this.#ahead(time, root, heading, soon);
+      this.#hipJoint(leg, this.#pelvis(this.phase + g.duty - leg.p, at.x, at.z, at.yaw, pelvisThen, 0, 1), va);
+      behind = Math.hypot(va.x - foot.x, va.z - foot.z);
+      if (behind <= LEAP.behind * this.leg || time <= 0.07) break;
+      time = Math.max(0.07, time - (behind - 0.98 * LEAP.behind * this.leg) / speed);
+    }
+    const other = this.legs[leg === this.legs[0] ? 1 : 0];
+    let top, off, path;
+    for (; ; time *= 0.92) {
+      top = foot.y + Math.sqrt(this.#span(LEAP.pushed) ** 2 - Math.min(behind, 0.6 * this.leg) ** 2) - this.leg * 0.996;
+      // A short contact leaves less time to push.
+      off = [top, Math.min(Math.sqrt(2 * GRAVITY * height), LEAP.force * GRAVITY * time), -GRAVITY];
+      path = rebound(now, off, time);
+      if (time < LEAP.shortest || deepest(path) >= -LEAP.sink[1] * this.scale) break;
+    }
+    if (choosy && (behind > 1.05 * LEAP.behind * this.leg || off[1] < 0.6 * Math.sqrt(2 * GRAVITY * height))) return false;
+    // It comes down at the height the next step starts from.
+    this.path = null;
+    const low = this.#pelvis(wrap01(-other.offset), 0, 0, 0, pelvisThen, 0, 1).p.y + this.body.hip[1] - this.leg * 0.996,
+      flight = ballistic(off, Math.min(low, top));
+    this.bound = { leg, other, height, flight, low, push: time, air: false, from: 0, way: 0, start: 0, begin: 0, quick: 1 };
+    if (other.swinging) this.#reach(other.s);
+    this.base = now[0];
+    this.path = path;
+    this.active = true;
+    // The foot in the air has a new place to go.
+    other.fresh = true;
+    if (other.swinging) other.hand = 2;
+    return true;
+  }
+  // Back to the gait. What it falls faster than a step does, the leg takes up.
+  #settle(root, heading) {
+    const { height, leg } = this.bound,
+      speed = this.path.at(this.clock) - this.path.at(this.clock - STEP),
+      y = this.path.at(this.clock);
+    this.bound = this.path = null;
+    this.base = 0;
+    // There is no path any more, so this is the height of the stride alone. The
+    // last argument only says that it is not for the current pose.
+    const at = (d) => this.#pelvis(this.phase + d * this.gait.cadence, root.x, root.z, heading, pelvisThen, this.drop.x, 1).p.y + this.body.hip[1] - this.leg * 0.996,
+      gap = y - at(0),
+      faster = speed / STEP - (at(STEP) - at(0)) / STEP;
+    // Now the leg behind swings through as in any stride.
+    const { push } = leg;
+    this.#lift(leg, 0.5, STEP);
+    leg.push = push;
+    this.clock = 0;
+    if (faster < -0.1) this.path = touchdown([gap, faster, -0.5 * GRAVITY], (0.03 + 0.2 * height) * this.scale, 0.3);
+  }
+  // The leg in front begins to reach for the landing.
+  #reach(start) {
+    const b = this.bound;
+    b.start = start;
+    b.begin = this.clock;
+    b.quick = ((b.push + b.flight.time - b.begin) * this.gait.cadence) / (1 - b.other.from) / (1 - start);
+  }
+  // How far the clock goes in this step of a leap.
+  #tempo(dt) {
+    const b = this.bound,
+      g = this.gait;
+    if (!b.air) {
+      const left = this.path.time - this.clock;
+      if (this.clock > 0.6 * this.path.time && this.#spent(b.leg, b.leg.history[1])) {
+        // The other leg goes on from where it is, in the time that is left.
+        const y = this.path.at(this.clock),
+          share = b.other.swinging ? this.#share(b.other) : 0;
+        b.flight = ballistic([y, (y - this.path.at(this.clock - STEP)) / STEP], Math.min(b.low, y));
+        b.push = this.clock;
+        if (b.other.swinging) {
+          this.#reach(share);
+          b.other.hand = 2;
+        }
+        this.clock = 0;
+      } else {
+        if (left > 0) return (Math.max(0, Math.min(g.duty, 0.46) - b.leg.p) * dt) / (left + dt);
+        this.clock -= this.path.time;
+      }
+      this.path = b.flight;
+      b.air = true;
+      b.from = b.leg.p;
+      this.#lift(b.leg, b.leg.p, dt);
+      this.lifting = b.leg;
+    }
+    // Down again, together with the foot.
+    const { time } = b.flight;
+    if (this.clock >= time) return 1 - b.other.p + 1e-6;
+    // The legs leave and arrive as fast as in a stride and take their time in
+    // between.
+    const all = Math.max(0.02, 0.5 - b.from),
+      way = glide(this.clock / time, (g.cadence * time) / all),
+      step = Math.max(0, way - b.way) * all;
+    b.way = Math.max(way, b.way);
+    return step;
+  }
+  // Share of its swing a leg has done in a leap. The one in front has the push
+  // and the flight for it, the one behind starts after the landing.
+  #share(leg) {
+    const b = this.bound;
+    if (leg === b.leg) return 0;
+    return b.start + (1 - b.start) * glide((this.clock + (b.air ? b.push : 0) - b.begin) / (b.push + b.flight.time - b.begin), b.quick);
+  }
+  // Seconds until this foot comes down.
+  #left(leg) {
+    const g = this.gait,
+      b = this.bound,
+      normal = ((1 - leg.s) * (1 - leg.from)) / g.cadence;
+    if (!b) return normal;
+    const left = this.path.time - this.clock,
+      flight = b.air ? left : left + b.flight.time;
+    return Math.max(0, flight) + (leg === b.leg ? 0.5 / g.cadence : 0);
+  }
+  // Height of the hips over a foot with its heel up, relative to standing.
+  #stand(heel, knee, away = 0) {
+    this.#roll({ x: 0, z: 0, yaw: 0 }, -heel * RAD, scratch);
+    return scratch.ankle.y + Math.sqrt(this.#span(knee) ** 2 - away ** 2) - this.leg * 0.996;
+  }
+
+  // Will the leg be straight, or the foot at its limit, with the next tick?
+  #spent({ angles }, before) {
+    return 2 * angles[KNEE] - before[KNEE] < 7 * RAD || 2 * angles[ANKLE] - before[ANKLE] > 53 * RAD;
+  }
+  // How high the hips can be as the feet leave the floor in `time` seconds. The
+  // further the body has moved from them by then, the lower. Returns how far.
+  #leaving(time, root, heading) {
+    const { feet, side, knee, off } = this.leap,
+      at = this.#ahead(time, root, heading, soon),
+      { path } = this,
+      over = this.over.x;
+    this.path = null;
+    this.over.x = side;
+    const then = this.#pelvis(this.phase, at.x, at.z, at.yaw, pelvisThen, 0, time);
+    this.path = path;
+    this.over.x = over;
+    let away = 0,
+      toes = LEAP.toes;
+    for (const leg of feet) {
+      const { ankle } = this.#roll(leg, -LEAP.toes * RAD, scratch);
+      this.#hipJoint(leg, then, va);
+      const x = ankle.x - va.x,
+        z = ankle.z - va.z,
+        front = x * Math.sin(leg.yaw) + z * Math.cos(leg.yaw);
+      away = Math.max(away, Math.hypot(x, z));
+      // The heel of a foot in front of the body cannot come up as far.
+      toes = Math.min(toes, LEAP.toes - (1.1 * softPlus(front - 0.02, 0.02)) / this.leg / RAD);
+    }
+    this.leap.toes = Math.max(10, toes);
+    off[0] = this.#stand(this.leap.toes, knee, Math.min(away, 0.6 * this.leg));
+    return away;
+  }
+  // From standing: crouch and push off.
+  #crouch(from, root, heading) {
+    const L = this.leap,
+      full = L.off[1];
+    this.#leaving(0.5, root, heading);
+    // A body that is drifting off its feet has no time for a deep crouch. From a
+    // shallow one legs can only push so hard, so the jump gets lower.
+    for (let depth = L.depth, i = 0; ; depth *= 0.75, i++) {
+      const push = () => (L.off[1] = Math.min(full, Math.sqrt(2 * LEAP.force * GRAVITY * Math.max(0.04 * this.scale, depth + L.off[0]))));
+      push();
+      const { time } = windup(from, depth, L.off);
+      if (this.#leaving(time, root, heading) < 0.3 * this.leg || i > 5) {
+        L.depth = depth;
+        push();
+        return windup(from, depth, L.off);
+      }
+    }
+  }
+  // From one hop into the next. Short enough that the foot stays within reach
+  // and the legs do not fold.
+  #again(from, time, root, heading) {
+    const L = this.leap,
+      most = LEAP.sink[L.one ? 1 : 0] * this.scale;
+    for (; ; time *= 0.92) {
+      const away = this.#leaving(time, root, heading),
+        path = rebound(from, L.off, time);
+      if (time < LEAP.shortest || (away <= LEAP.behind * this.leg && deepest(path) >= -1.05 * most)) return path;
+    }
+  }
+  #fly(dt, root, heading) {
+    const L = this.leap;
+    follow(this.over, L.side, dt, 0.09);
+    if (L.stage === 'shift' && Math.abs(this.over.x - L.side) < 0.3 * Math.abs(L.side)) {
+      L.stage = 'floor';
+      this.path = this.#crouch([this.path.at(0), 0, 0], root, heading);
+      this.clock = 0;
+    }
+    if (L.stage === 'floor' && (this.clock >= this.path.time || L.spent)) {
+      L.stage = 'air';
+      if (L.spent) {
+        const y = this.path.at(this.clock);
+        this.path = ballistic([y, (y - this.path.at(this.clock - STEP)) / STEP], Math.min(L.low, y));
+        this.clock = 0;
+      } else {
+        this.clock -= this.path.time;
+        this.path = ballistic(L.off, L.low);
+      }
+      L.spent = false;
+      for (const leg of L.feet) this.#leave(leg, dt);
+    }
+    if (L.stage === 'air' && this.clock >= this.path.time) return this.#hit(dt, root, heading);
+    const pelvis = this.#pelvis(this.phase, root.x, root.z, heading, pelvisNow),
+      t = this.clock;
+    for (const leg of this.legs) {
+      if (!L.feet.includes(leg) && (L.stage !== 'shift' || leg.swinging)) {
+        this.#hang(leg, pelvis, dt);
+      } else if (L.stage === 'air') {
+        const s = t / this.path.time,
+          left = this.path.time - t;
+        this.#spot(leg, left, root, heading);
+        for (let k = 0; k < 2; k++) {
+          const at = this.#ahead(left + k * STEP, root, heading, soon),
+            then = this.#pelvis(this.phase, at.x, at.z, at.yaw, pelvisThen, 0, left + k * STEP);
+          this.#stanceAngles(leg, leg.target, -LEAP.ball * RAD, then, leg.ends[k]);
+        }
+        this.#gather(leg, s, this.path.time);
+        leg.pitch = -LEAP.ball * RAD;
+        this.#limitLeg(leg, pelvis, 1 - smooth(s / 0.25));
+        this.#write(leg, pelvis);
+        this.#clear(leg, pelvis, smooth(s / 0.2) * smooth((1 - s) / 0.2), 1 - smooth(s / 0.25));
+      } else {
+        this.#twist(leg, heading, dt);
+        // The heel comes down after a landing and goes up as the legs open.
+        const y = this.path.at(t),
+          from = LEAP.heel * (L.one && L.stage === 'floor' ? this.path.at(this.path.down) : -L.depth),
+          up = L.stage === 'floor' && t > this.path.down ? smooth((y - from) / (L.off[0] - from)) : 0,
+          land = L.landed ? LEAP.ball * (1 - smooth(t / 0.09)) : 0,
+          // A foot that has just struck with the heel rolls down first.
+          struck = L.landed ? 0 : L.strike * (1 - smooth(t / 0.1));
+        leg.pitch = clamp(struck - Math.max(land, L.toes * up) * RAD - leg.pivot.x, leg.pitches[0] - FEEL.roll * dt, leg.pitches[0] + FEEL.lower * dt);
+        // The heel stops rising where the ankle has no room left.
+        if (leg.history[0][ANKLE] > 46 * RAD) leg.pitch = Math.max(leg.pitch, leg.pitches[0]);
+        this.#plant(leg, pelvis, dt);
+        // A leg that is straight has nothing left to push with. Without the
+        // speed to leave it stays down.
+        if (L.stage === 'floor' && t > 0.6 * this.path.time && (L.away > 0 || y - this.path.at(t - STEP) > 0.6 * L.off[1] * STEP)) L.spent ||= this.#spent(leg, leg.history[0]);
+      }
+    }
+    for (const leg of this.legs) if (!L.feet.includes(leg) && leg.swinging) {
+      const window = smooth((this.time - leg.since) / 0.06);
+      this.#apart(leg, pelvis, window, dt);
+      this.#clear(leg, pelvis, window, 1 - window);
+    }
+    return pelvis;
+  }
+
+  // Touch the floor again: hop on or come to rest.
+  #hit(dt, root, heading) {
+    const L = this.leap,
+      from = [L.low, this.path.speed, -GRAVITY];
+    for (const leg of L.feet) {
+      leg.swinging = false;
+      Object.assign(leg, leg.target);
+      leg.pivot.x = leg.pivot.v = leg.held = leg.shift.x = leg.shift.v = 0;
+    }
+    this.clock -= this.path.time;
+    L.landed = true;
+    if (--L.times > 0 && this.speed < 1.4 * LEAP.fast * Math.sqrt(this.scale)) {
+      L.stage = 'floor';
+      this.path = this.#again(from, L.hop, root, heading);
+      return this.#fly(0, root, heading);
+    }
+    this.leap = null;
+    this.path = touchdown(from, L.absorb);
+    if (L.one) {
+      // The other foot comes down as in any other step.
+      const free = this.legs[L.feet[0] === this.legs[0] ? 1 : 0],
+        at = this.gait.duty + 0.02;
+      this.active = true;
+      this.phase = wrap01(at - free.offset);
+      this.#lift(free, at, dt);
+      this.#aloft(free);
+    }
+    return this.#stride(dt, root, heading, this.speed);
+  }
+
+  // Where a foot comes down after a jump: below the body, a little ahead of it
+  // when it is moving.
+  #spot(leg, seconds, root, heading) {
+    const at = this.#ahead(seconds, root, heading, soon),
+      ahead = this.leap.times > 1 ? this.leap.hop / 2 : 0.1,
+      short = Math.min(1, (LEAP.behind * this.leg) / Math.max(1e-3, ahead * Math.hypot(at.vx, at.vz)));
+    this.#neutral(leg, at.x + at.vx * ahead * short, at.z + at.vz * ahead * short, at.yaw, leg.target);
+    this.#within(leg, leg.target, this.#pelvis(this.phase, at.x, at.z, at.yaw, pelvisThen, 0, seconds));
+  }
+
+  // The leg in the air. The push fades out, the leg folds as far as the time
+  // allows and opens again for the floor.
+  #gather(leg, s, time) {
+    const { height, one } = this.leap,
+      [p0, p1] = leg.ends,
+      tuck = Math.min(80, 20 + (one ? 60 : 110) * height) * RAD;
+    for (let i = 0; i < COUNT; i++) via[i].forEach((_, k) => put(i, k, 0.5 + 0.3 * k, 0, 0));
+    put(KNEE, 0, 0.45, tuck, 1e5);
+    put(KNEE, 1, 0.85, p0[KNEE] + 2 * RAD, 1e5);
+    put(FLEX, 0, 0.5, tuck * 0.55, 1e5);
+    put(ANKLE, 0, 0.5, 24 * RAD, 1e4);
+    put(TOE, 0, 0.5, 5 * RAD, 1e4);
+    for (let i = 0; i < COUNT; i++) {
+      const run = leg.rate[i] * LEAP.coast;
+      leg.angles[i] =
+        smoothest(s, leg.start[i] + run, 0, 0, p0[i], clamp((LEAP.land * (p1[i] - p0[i])) / STEP, -13, 13) * time, via[i]) -
+        run * Math.exp((-s * time) / LEAP.coast);
+    }
+  }
+
+  // The leg that pushed a leap off stays behind and folds, already on its way
+  // forward as the other one lands.
+  #trail(leg, pelvis, dt) {
+    const { time } = this.path,
+      s = clamp(this.clock / time, 0, 1),
+      a = leg.angles,
+      end = leg.ends[0];
+    end.fill(0);
+    // Backwards it stays in front.
+    end[FLEX] = lerp(28, TRAIL.flex, smooth(0.5 + this.ahead.x)) * RAD;
+    end[KNEE] = TRAIL.knee * RAD;
+    end[ANKLE] = TRAIL.ankle * RAD;
+    end[ABDUCT] = leg.sign * 3 * RAD;
+    end[FOOT_YAW] = leg.sign * 4 * RAD;
+    for (let i = 0; i < COUNT; i++) {
+      const run = leg.rate[i] * LEAP.coast,
+        on = i === FLEX ? 2.5 : i === KNEE ? 4 : 0;
+      a[i] = smoothest(s, leg.start[i] + run, 0, 0, end[i], on * time) - run * Math.exp(-this.clock / LEAP.coast);
+    }
+    const back = 1 - smooth(s / 0.25);
+    this.#limitLeg(leg, pelvis, back);
+    this.#write(leg, pelvis);
+    this.#apart(leg, pelvis, smooth(s / 0.14), dt);
+    this.#clear(leg, pelvis, smooth(s / 0.2), back);
+  }
+
+  // The other leg hangs with a bent knee and gives a little with every hop.
+  #hang(leg, pelvis, dt) {
+    if (!leg.hung) {
+      leg.hung = true;
+      leg.since = this.time;
+      this.#leave(leg, dt);
+      for (let i = 0; i < COUNT; i++) {
+        leg.hang[i].x = leg.start[i];
+        leg.hang[i].v = clamp(leg.rate[i], -8, 8);
+      }
+    }
+    const dip = this.low / this.scale,
+      a = leg.angles;
+    a.fill(0);
+    a[FLEX] = (HANG.flex + 90 * dip) * RAD;
+    a[KNEE] = (HANG.knee + 40 * dip) * RAD;
+    a[ANKLE] = HANG.ankle * RAD;
+    a[ABDUCT] = leg.sign * 4 * RAD;
+    a[FOOT_YAW] = leg.sign * 5 * RAD;
+    a[TOE] = 5 * RAD;
+    for (let i = 0; i < COUNT; i++) a[i] = follow(leg.hang[i], a[i], dt, 0.075);
+    leg.pitch = -40 * RAD;
+    this.#limitLeg(leg, pelvis, 1 - smooth((this.time - leg.since) / 0.2));
+    this.#write(leg, pelvis);
   }
 
   // The pelvis cannot turn further than the planted feet let it. It waits for the
   // next foothold while the chest and the head already look the new way.
   #wait(wanted, dt) {
-    const now = this.pelvisYaw;
+    const now = this.pelvisYaw,
+      { leap, bound } = this;
+    if (leap?.stage === 'air' || bound?.air) {
+      // In the air the body turns freely, but no faster than one can throw it
+      // round, and it comes to rest for the landing.
+      const left = this.path.time - this.clock,
+        most = LEAP.spin * FEEL.wait * smooth(left / 0.16);
+      this.lag = 0;
+      return follow(now, clamp(wanted, now.x - most, now.x + most), dt, FEEL.wait);
+    }
+    // Feet that push the body up hold it. The turn waits for the air.
+    const room = leap || bound ? LEAP.turn : 1;
     let lo = -Infinity,
       hi = Infinity;
     for (const leg of this.legs) {
       if (leg.swinging) continue;
       const yaw = now.x + wrapAngle(leg.yaw - now.x);
       // Turning over the inside of the foot has less room than away from it.
-      lo = Math.max(lo, yaw - (leg.sign > 0 ? FEEL.openOut : FEEL.openIn));
-      hi = Math.min(hi, yaw + (leg.sign > 0 ? FEEL.openIn : FEEL.openOut));
+      lo = Math.max(lo, yaw - room * (leg.sign > 0 ? FEEL.openOut : FEEL.openIn));
+      hi = Math.min(hi, yaw + room * (leg.sign > 0 ? FEEL.openIn : FEEL.openOut));
     }
     const goal = lo > hi ? (lo + hi) / 2 : clamp(wanted, lo, hi);
     this.lag = wanted - goal;
@@ -658,7 +1226,7 @@ export class Locomotion {
       const phase = leg.p + t * g.cadence;
       if (phase > g.duty) break;
       const at = this.#ahead(t, root, heading, soon),
-        then = this.#pelvis(this.phase + t * g.cadence, at.x, at.z, at.yaw, pelvisThen),
+        then = this.#pelvis(this.phase + t * g.cadence, at.x, at.z, at.yaw, pelvisThen, this.drop.x, t),
         u = this.#progress(leg, phase / g.duty, at, at.yaw, Math.hypot(at.vx, at.vz));
       need = Math.max(need, softPlus(this.#shortfall(leg, leg, this.#pitch(u), then), FEEL.reach) * (1 - t * FEEL.trust));
     }
@@ -686,7 +1254,7 @@ export class Locomotion {
     }
     if (this.active) {
       const airborne = this.legs.some((leg) => leg.swinging);
-      if (!wanted && !airborne && error < 0.8) this.active = false;
+      if (!wanted && !airborne && !this.bound && error < 0.8) this.active = false;
     } else if (wanted || error > 1) {
       this.active = true;
       if (this.engaged.x < 0.06) {
@@ -710,19 +1278,18 @@ export class Locomotion {
     if (this.active) {
       let rate = g.cadence;
       if (!wanted) rate = Math.max(rate, 1.05) * (this.legs.some((leg) => leg.swinging) ? 1 : 1.9);
-      this.phase = wrap01(this.phase + rate * dt);
+      this.phase = wrap01(this.phase + (this.bound ? this.#tempo(dt) : rate * dt));
     }
   }
 
   // Where the leg in the air comes down, and how far the pelvis has to give way
   // for it by then.
   #plan(leg, root, heading, dt) {
-    const { cadence } = this.gait,
-      left = ((1 - leg.s) * (1 - leg.from)) / cadence;
+    const left = this.#left(leg);
     const to = this.#aim(leg, left, root, heading, wish),
       [x, z, yaw] = leg.planned,
       at = this.#ahead(left, root, heading, soon),
-      then = this.#pelvis(this.phase + left * cadence, at.x, at.z, at.yaw, pelvisThen);
+      then = this.#pelvis(this.phase + 1 - leg.p, at.x, at.z, at.yaw, pelvisThen, this.drop.x, left);
     this.#within(leg, to, then);
     // The other foot can change the plan from one frame to the next. The spot
     // moves over, or the leg in the air would jump along with it.
@@ -741,19 +1308,41 @@ export class Locomotion {
   }
 
   // Record where every joint of the leg was one step ago and how it was moving.
+  // A leg that hung in the air begins its step from there, not from the floor.
+  #aloft(leg) {
+    const { ankle } = leg,
+      foot = this.pose.world['foot' + (leg.sign > 0 ? 'L' : 'R')];
+    vb.copy(Z).applyQuaternion(foot);
+    leg.yaw = Math.atan2(vb.x, vb.z);
+    leg.rel = wrapAngle(leg.yaw - pelvisNow.yaw);
+    leg.pitch0 = Math.asin(clamp(vb.y, -1, 1));
+    leg.pitchRate = 0;
+    const o = this.#roll({ x: 0, z: 0, yaw: leg.yaw }, leg.pitch0, scratch).ankle;
+    leg.x = ankle.x - o.x;
+    leg.z = ankle.z - o.z;
+    leg.high = ankle.y - o.y;
+    leg.dash.x = this.vx.x;
+    leg.dash.z = this.vz.x;
+  }
   // The swing starts from there, so the leg does not pause as it leaves.
   #lift(leg, phase, dt, late = 0) {
     leg.late = late;
-    const [a, b, c] = leg.history;
-    leg.swinging = true;
     leg.fresh = true;
     leg.from = Math.min(0.85, phase - this.gait.cadence * dt);
     leg.s = clamp((phase - leg.from) / (1 - leg.from), 0, 1);
+    leg.p = phase;
+    this.#leave(leg, dt);
+  }
+  #leave(leg, dt) {
+    const [a, b, c] = leg.history;
+    leg.swinging = true;
     leg.contact = 'air';
     const [p, q, r] = leg.pitches;
     leg.pitch0 = p;
     leg.push = smooth((-p / RAD - 12) / 24);
     leg.swept = 0;
+    leg.high = leg.dash.x = leg.dash.z = leg.hand = 0;
+    for (const slip of leg.slip) slip.x = slip.v = 0;
     leg.rel = wrapAngle(leg.yaw - pelvisNow.yaw);
     leg.way = 0;
     leg.bow.x = leg.bow.v = 0;
@@ -820,11 +1409,32 @@ export class Locomotion {
     this.#write(leg, pelvis);
   }
 
+  // A leg that gets a new plan in the middle of its swing goes on as it was
+  // moving. The difference to the plan fades, in place and in speed.
+  #blend(leg, dt) {
+    const a = leg.angles,
+      [now, before] = leg.history,
+      end = smooth((1 - leg.s) / 0.2);
+    for (let i = 0; i < COUNT; i++) {
+      const slip = leg.slip[i];
+      if (leg.hand === 2) {
+        slip.rate = (now[i] - before[i]) / dt;
+        slip.x = now[i] + slip.rate * dt - a[i];
+        slip.v = 0;
+      } else if (leg.hand === 1) {
+        slip.v = slip.rate - (a[i] - slip.was) / dt;
+      }
+      slip.was = a[i];
+      a[i] += (leg.hand === 2 ? slip.x : follow(slip, 0, dt, FEEL.slip)) * end;
+    }
+    if (leg.hand) leg.hand--;
+  }
   #swing(leg, root, heading, pelvis, dt) {
     const g = this.gait,
       s = leg.s,
       a = leg.angles,
       time = (1 - leg.from) / g.cadence;
+    if (this.bound?.air && leg === this.bound.leg) return this.#trail(leg, pelvis, dt);
     // Forwards and backwards the hip drives the leg. Sideways and for a small
     // corrective step the path of the foot leads for the whole swing, and so it
     // does for a foot that left early, without a push from the toes.
@@ -835,7 +1445,7 @@ export class Locomotion {
       behind = (1 - leg.late) * g.back * moving,
       wide = smooth(Math.abs(leg.bow.x) / (0.1 * this.scale)),
       drive = (ahead + behind) * (1 - wide);
-    this.#arrive(leg, root, heading, time);
+    this.#arrive(leg, root, heading);
     if (drive > 0) this.#recover(leg, time, ahead, behind);
     if (drive < 1) {
       this.#carry(leg, pelvis, time, leg.path);
@@ -846,6 +1456,7 @@ export class Locomotion {
       if (free > 0) for (let i = 0; i < COUNT; i++) leg.path[i] = lerp(leg.path[i], leg.start[i] + clamp(leg.rate[i], -8, 8) * run, free);
       for (let i = 0; i < COUNT; i++) a[i] = lerp(leg.path[i], a[i], drive);
     }
+    this.#blend(leg, dt);
     this.#limitLeg(leg, pelvis, 1 - smooth(s / 0.25));
     this.#write(leg, pelvis);
     this.#apart(leg, pelvis, smooth(s / 0.14) * smooth((1 - s) / 0.14), dt);
@@ -936,13 +1547,14 @@ export class Locomotion {
 
   // Solve the planted leg at touchdown and just after it. That gives the angle
   // and the speed each joint has to arrive with.
-  #arrive(leg, root, heading, time) {
-    const g = this.gait;
+  #arrive(leg, root, heading) {
+    const g = this.gait,
+      left = this.#left(leg);
     let drop = 0;
     for (let k = -1; k < 2; k++) {
-      const t = (1 - leg.s) * time + Math.max(0, k) * STEP,
+      const t = left + Math.max(0, k) * STEP,
         at = this.#ahead(t, root, heading, soon),
-        then = this.#pelvis(this.phase + t * g.cadence, at.x, at.z, at.yaw, pelvisThen, drop);
+        then = this.#pelvis(this.phase + 1 - leg.p + Math.max(0, k) * STEP * g.cadence, at.x, at.z, at.yaw, pelvisThen, drop, t);
       if (k < 0) drop = softPlus(this.#shortfall(leg, leg.target, this.#pitch(0), then), FEEL.reach);
       else this.#stanceAngles(leg, leg.target, this.#pitch((k * STEP * g.cadence) / g.duty), then, leg.ends[k]);
     }
@@ -965,32 +1577,25 @@ export class Locomotion {
       mirror = (at) => (reverse ? 1 - at : at);
     const firm = 1e8,
       middle = (leg.start[FLEX] + p0[FLEX]) / 2;
-    const set = (joint, k, at, value, weight, level = 0) => {
-      const v = via[joint][k];
-      v[0] = at;
-      v[1] = value;
-      v[2] = weight;
-      v[3] = level;
-    };
     // Backwards the thigh has no peak to reach. It stays up until the shin has
     // folded, or the foot would drag.
-    if (reverse) set(FLEX, 0, 0.45, lerp(p0[FLEX], leg.start[FLEX], 0.7), 1e7);
-    else set(FLEX, 0, lerp(0.55, g.thighAt, ahead), lerp(middle, g.thighPeak * RAD, ahead), 1e7, 1e5 * g.run);
-    set(KNEE, 0, mirror(g.kneeAt), lerp(32, g.kneePeak, on) * RAD, firm, 1e5);
+    if (reverse) put(FLEX, 0, 0.45, lerp(p0[FLEX], leg.start[FLEX], 0.7), 1e7);
+    else put(FLEX, 0, lerp(0.55, g.thighAt, ahead), lerp(middle, g.thighPeak * RAD, ahead), 1e7, 1e5 * g.run);
+    put(KNEE, 0, mirror(g.kneeAt), lerp(32, g.kneePeak, on) * RAD, firm, 1e5);
     // The knee stays soft before touchdown, never locked straight.
-    set(KNEE, 1, 0.93, Math.max(9 * RAD, p0[KNEE] - lerp(-3, 7, g.run) * RAD), reverse ? 0 : 2e6);
+    put(KNEE, 1, 0.93, Math.max(9 * RAD, p0[KNEE] - lerp(-3, 7, g.run) * RAD), reverse ? 0 : 2e6);
     // Between two wide footholds the leg stays wide, it does not swing in.
     const wide = 0.7 * Math.min(leg.sign * leg.start[ABDUCT], leg.sign * p0[ABDUCT]);
-    set(ABDUCT, 0, 0.45, leg.sign * Math.max(lerp(1.5, 2.5, g.run) * RAD, wide), 1e6 * full);
+    put(ABDUCT, 0, 0.45, leg.sign * Math.max(lerp(1.5, 2.5, g.run) * RAD, wide), 1e6 * full);
     // A folded shin swings sideways when the thigh is twisted, right into the
     // other leg. So the thigh untwists before the shin comes past.
-    set(TWIST, 0, mirror(0.38), 0, 1e6 * full);
+    put(TWIST, 0, mirror(0.38), 0, 1e6 * full);
     // The push ends with the contact, so the foot stops pointing right after it.
     const stop = clamp(0.04 / time, 0.03, 0.2),
       pointing = smooth(leg.rate[ANKLE] / 5);
-    set(ANKLE, 0, stop, leg.start[ANKLE] + 0.5 * leg.rate[ANKLE] * stop * time, firm * pointing, 1e5 * pointing);
-    set(ANKLE, 1, mirror(lerp(0.42, 0.45, g.run)), lerp(-6, -10, g.run) * RAD, firm);
-    set(TOE, 0, 0.4, 7 * RAD, firm);
+    put(ANKLE, 0, stop, leg.start[ANKLE] + 0.5 * leg.rate[ANKLE] * stop * time, firm * pointing, 1e5 * pointing);
+    put(ANKLE, 1, mirror(lerp(0.42, 0.45, g.run)), lerp(-6, -10, g.run) * RAD, firm);
+    put(TOE, 0, 0.4, 7 * RAD, firm);
     for (let i = 0; i < COUNT; i++)
       a[i] = smoothest(s, leg.start[i], leg.rate[i] * time, leg.bend[i] * time * time, p0[i], clamp((landing * (p1[i] - p0[i])) / h, -13, 13) * time, via[i]);
   }
@@ -1007,8 +1612,9 @@ export class Locomotion {
       early = Math.max(g.run, leg.late),
       u = smooth(s) + 6 * s * s * r * r * (early * r - s),
       h = 1 / 240;
-    spare.x = lerp(leg.x, target.x, u);
-    spare.z = lerp(leg.z, target.z, u);
+    const run = s * r ** 3 * time;
+    spare.x = lerp(leg.x, target.x, u) + leg.dash.x * run;
+    spare.z = lerp(leg.z, target.z, u) + leg.dash.z * run;
     if (Math.abs(leg.bow.x) > 1e-4) {
       // One smooth hump with its top where the other foot is.
       const { near } = leg,
@@ -1034,7 +1640,7 @@ export class Locomotion {
     const far = Math.min(1, Math.hypot(target.x - leg.x, target.z - leg.z) / (0.6 * this.scale)),
       w = Math.pow(s, 0.85),
       rise = lerp(0.03 + 0.045 * far, 0.1, early) * this.scale;
-    o.ankle.y += rise * (4 * w * (1 - w)) ** (3 - early);
+    o.ankle.y += rise * (4 * w * (1 - w)) ** (3 - early) + leg.high * (1 - smooth(s / 0.8));
     // The toes straighten in the air. They may not dip below the ball for it.
     const bent = o.toe;
     o.toe = lerp(bent, 7 * RAD, smooth(s / 0.4) * smooth((1 - s) / 0.4));
@@ -1141,8 +1747,8 @@ export class Locomotion {
     const a = leg.angles;
     // The angles count from a level pelvis, the joints from the real one. It
     // tilts and drops to one side, so take the difference along.
-    qa.setFromAxisAngle(Y, pelvis.yaw).multiply(qb.setFromEuler(e.set(-a[FLEX], a[TWIST], a[ABDUCT], 'ZXY')));
-    e.setFromQuaternion(qb.copy(pelvis.q).invert().multiply(qa), 'ZXY');
+    qa.setFromAxisAngle(Y, pelvis.yaw).multiply(qb.setFromEuler(e.set(-a[FLEX], a[TWIST], a[ABDUCT], 'XZY')));
+    e.setFromQuaternion(qb.copy(pelvis.q).invert().multiply(qa), 'XZY');
     const flex = -e.x - a[FLEX],
       open = e.z - a[ABDUCT],
       twist = e.y - a[TWIST];
@@ -1187,7 +1793,7 @@ export class Locomotion {
       ask = -0.78 * this.hips.x,
       twist = ask / (1 + (ask / (1.7 * room)) ** 4) ** 0.25;
     const chestYaw = heading + clamp(twist, -room, room) + counter;
-    const pitch = (u.lean + this.style.lean) * RAD + this.leanPitch - rest * 0.6 * RAD * breath + on * 0.9 * RAD * cos(2 * (phase - 0.12));
+    const pitch = (u.lean + this.style.lean) * RAD + LEAP.bow * this.low + this.leanPitch - rest * 0.6 * RAD * breath + on * 0.9 * RAD * cos(2 * (phase - 0.12));
     const roll = -this.leanSide - on * 0.28 * g.pelvisList * RAD * cos(phase - lerp(0.16, 0.2, g.run));
     w.chest.setFromEuler(e.set(pitch, chestYaw, roll, 'YXZ'));
     w.spine.slerpQuaternions(pelvis.q, w.chest, 0.5);
@@ -1202,6 +1808,15 @@ export class Locomotion {
     );
     w.neck.slerpQuaternions(w.chest, w.head, 0.45);
 
+    // The arms go back in the crouch, throw up with the push and come down to
+    // balance the landing.
+    const speed = this.path ? (this.path.at(this.clock + 0.01) - this.path.at(this.clock - 0.01)) / 0.02 : 0,
+      own = this.bound ? 0.3 : 1,
+      // A high jump throws them over the head, small hops keep the elbows bent.
+      big = smooth(((this.leap?.height ?? 0.3) - 0.08) / 0.4),
+      throwing = this.path ? own * clamp(this.leap?.stage === 'air' ? lerp(8, 70, big) : speed > 0 && this.leap ? lerp(14, 48, big) * speed : -260 * this.low * (this.leap || this.bound ? 1 : -0.7), -46, lerp(40, 125, big)) : 0,
+      raise = follow(this.swing, this.path ? throwing : 0, dt, 0.075),
+      folded = follow(this.fold, this.path && this.leap ? lerp(64, 26, big) : 0, dt, 0.1);
     for (const leg of this.legs) {
       const side = leg.sign,
         id = side > 0 ? 'L' : 'R';
@@ -1213,10 +1828,10 @@ export class Locomotion {
         wrist = cos(at - FOLLOW_THROUGH.wrist);
       const flex = limit(
         'shoulderFlexion',
-        u.shoulder + arms * u.shoulderSwing * (shoulder + 0.06 * cos(2 * at)) + rest * 0.5 * breath - 0.35 * (this.leanPitch / RAD),
+        u.shoulder + arms * u.shoulderSwing * (shoulder + 0.06 * cos(2 * at)) + rest * 0.5 * breath - 0.35 * (this.leanPitch / RAD) + raise,
       );
-      const bend = limit('elbowFlexion', u.elbow + arms * u.elbowSwing * elbow + this.style.elbow);
-      const out = u.abduct + this.body.broad;
+      const bend = limit('elbowFlexion', u.elbow + arms * u.elbowSwing * elbow + this.style.elbow + folded);
+      const out = u.abduct + this.body.broad + 0.25 * folded;
       const inward = u.inward * (1 + 0.35 * on * shoulder);
       w['collar' + id].copy(w.chest).multiply(
         qa.setFromEuler(e.set(0, -side * on * lerp(1.5, 4.5, g.run) * RAD * shoulder, side * (rest * 0.5 * breath - on * g.run * 1.5) * RAD, 'YXZ')),
@@ -1255,3 +1870,10 @@ const pelvisNow = { p: new Vector3(), q: new Quaternion(), yaw: 0, drop: 0, tilt
 // Points each joint passes in the air: [share of the swing, angle, weight, level].
 const via = Array.from({ length: COUNT }, () => []);
 for (const joint of [FLEX, KNEE, KNEE, ABDUCT, TWIST, ANKLE, ANKLE, TOE]) via[joint].push([0.5, 0, 0, 0]);
+function put(joint, k, at, value, weight, level = 0) {
+  const v = via[joint][k];
+  v[0] = at;
+  v[1] = value;
+  v[2] = weight;
+  v[3] = level;
+}

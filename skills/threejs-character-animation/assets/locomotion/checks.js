@@ -26,7 +26,9 @@ const local = (bones, name) => bones[name].quaternion;
 export function jointAngles(bones, out = {}) {
   for (const id of SIDES) {
     const side = id === 'L' ? 1 : -1;
-    e.setFromQuaternion(local(bones, 'thigh' + id), 'ZXY');
+    // Flexion about the pelvis, then to the side, then around the thigh: the
+    // order the measured ranges use. It stays clear with the thigh raised.
+    e.setFromQuaternion(local(bones, 'thigh' + id), 'XZY');
     out['hipFlexion' + id] = -e.x / RAD;
     out['hipAbduction' + id] = (side * e.z) / RAD;
     out['hipTwist' + id] = e.y / RAD;

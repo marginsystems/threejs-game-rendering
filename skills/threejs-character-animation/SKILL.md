@@ -5,7 +5,7 @@ description: Build and debug humanoid animation in Three.js browser games. Use f
 
 # Three.js character animation
 
-Move people with [code-driven locomotion](references/code-driven.md) by default. It walks, runs, strafes, backs up, turns, starts and stops from one update per frame, with no clips to download, license, retarget or blend. Use motion capture for what the code does not cover, such as attacks, falls and acting, or when the game already ships clips that look right. Leave the clips of a shipped game in place unless the user asks for the change.
+Move people with [code-driven locomotion](references/code-driven.md) by default. It walks, runs, strafes, backs up, turns, starts, stops, jumps, hops and leaps from one update per frame, with no clips to download, license, retarget or blend. Use motion capture for what the code does not cover, such as attacks, falls and acting, or when the game already ships clips that look right. Leave the clips of a shipped game in place unless the user asks for the change.
 
 ## Walk and run from code
 
