@@ -26,9 +26,6 @@ test('the package holds the skills, the kit and the installer, and no demos', ()
   const required = [
     'bin/threejs-skills.js', 'src/index.js', 'blender/bake.py', 'KIT.md', 'README.md', 'LICENSE',
     'skills/threejs-contact-rigging/assets/contact.js',
-    'skills/threejs-character-animation/assets/motion/procedural-stride.js',
-    'skills/threejs-character-animation/assets/ranger-soles.js',
-    'skills/threejs-character-animation/references/procedural-stride.md',
     'skills/threejs-simready/scripts/simready.py',
     'skills/threejs-simready/scripts/check_glb.py',
     'skills/threejs-simready/scripts/convert_warehouse.py',

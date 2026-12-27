@@ -1,4 +1,4 @@
 interface:
   display_name: "Three.js Character Animation"
-  short_description: "Build procedural gaits or blend compatible performances"
-  default_prompt: "Use $threejs-character-animation to verify the rig, choose procedural or clip-based locomotion and check both skinned soles in motion."
+  short_description: "Match rigs, combine performances and blend movement"
+  default_prompt: "Use $threejs-character-animation to verify the rig, combine compatible clips and smooth gameplay transitions."

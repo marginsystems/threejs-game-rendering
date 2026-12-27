@@ -2,7 +2,6 @@ import * as T from "three";
 import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { rangerWorkBoots } from "../skills/threejs-character-animation/assets/ranger-soles.js";
 import { fitClip } from "../example/motion/fit.js";
 async function load(name) {
   const b = readFileSync("example/motion/assets/" + name + ".glb");
@@ -22,7 +21,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   characterMotion,
-  proceduralStride,
   strideContact,
 } from "threejs-skills/motion";
 test("Ranger skin, animation targets and support-foot drift", async () => {
@@ -80,52 +78,4 @@ test("Ranger skin, animation targets and support-foot drift", async () => {
     corrected = drift(true);
   console.log("Ranger stance travel in metres", { raw, corrected });
   assert.ok(corrected < raw);
-});
-
-test("clip-free Ranger walk and run keep the visible work boot soles planted", async () => {
-  const [{ scene: root }, { scene: outfit }] = await Promise.all(["man", "ranger"].map(load));
-  const body = root.getObjectByName("Eyes");
-  const boots = outfit.getObjectByName("Ranger_Feet");
-  boots.bind(body.skeleton, body.bindMatrix);
-  body.parent.add(boots);
-  const source = boots.geometry;
-  boots.geometry = rangerWorkBoots(boots);
-  assert.notEqual(boots.geometry, source);
-  // Heel, instep, ball and toe samples on the two exported meshes.
-  const samples = [[9, 7433, 7396, 225, 7371], [314, 8214, 8179, 528, 8152]];
-  const driver = proceduralStride(root, { soleHeight: 0.09 });
-  const dt = 1 / 120;
-  for (const speed of [1.55, 3.7]) {
-    const windows = [0, 0], anchors = [null, null];
-    let peak = 0, minY = Infinity;
-    for (let n = 0; n < 480; n++) {
-      root.position.z += speed * dt;
-      driver.update(dt);
-      if (n < 120) continue;
-      // In the renderer this also refreshes each SkinnedMesh.bindMatrixInverse.
-      root.updateMatrixWorld(true);
-      samples.forEach((indices, i) => {
-        const sole = indices.map(index =>
-          boots.localToWorld(boots.getVertexPosition(index, new T.Vector3())));
-        minY = Math.min(minY, ...sole.map(v => v.y));
-        // Detect contact from the mesh independently of the driver's phase.
-        if (sole.filter(v => v.y <= 0.015).length < 3) {
-          anchors[i] = null;
-          return;
-        }
-        const first = anchors[i] ??= { sole, n };
-        if (n - first.n === 10) windows[i]++;
-        sole.forEach((p, k) => {
-          const start = first.sole[k];
-          peak = Math.max(peak, Math.hypot(p.x - start.x, p.z - start.z));
-        });
-      });
-    }
-    console.log({ speed, windows, peak, minY });
-    assert.ok(windows.every(n => n >= 2), "missing sustained boot contact");
-    assert.ok(peak < 0.008, "sole moved more than 8 mm near the floor");
-    assert.ok(minY > -0.002 && minY < 0.003, "check ankle to sole distance");
-  }
-  driver.dispose();
-  boots.geometry.dispose();
 });

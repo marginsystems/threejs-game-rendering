@@ -14,7 +14,7 @@ for file in \
   example/suspension/{index.html,style.css,main.js,studio.js,rig.js,LICENSE,README.md} \
   example/suspension/assets/{cadManifest.json,hero_wheel.glb,hero_portal.glb,hero_swing_axle.glb,hero_coilover_{upper,lower,spring}.glb} \
   src/{index,optics,probes,road}.js \
-  skills/threejs-character-animation/assets/motion/{index.js,gait.js,motion-blend.js,stride-sample.js,stride-contact.js,procedural-stride.js,LICENSE} \
+  skills/threejs-character-animation/assets/motion/{index.js,gait.js,motion-blend.js,stride-sample.js,stride-contact.js,LICENSE} \
   node_modules/three/{LICENSE,build/three.module.js,build/three.core.js} \
   node_modules/three/examples/jsm/{controls/OrbitControls,environments/RoomEnvironment,libs/meshopt_decoder.module,loaders/GLTFLoader,loaders/HDRLoader,utils/BufferGeometryUtils}.js
 do

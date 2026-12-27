@@ -61,7 +61,7 @@ Pick the row that matches the problem. Each name opens the full instructions in 
 | [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) | Any visible sky | Fetches and verifies a 4K photographic HDRI and lines it up with the sun |
 | [threejs-photogrammetry](skills/threejs-photogrammetry/SKILL.md) | Realistic scenery and props | Fetches Poly Haven scans as local GLBs or PBR maps, with size, scale and license checks |
 | [threejs-simready](skills/threejs-simready/SKILL.md) | Manufactured props from NVIDIA SimReady | Search the catalog, verify a USD package and convert warehouse props to PBR GLBs in Blender |
-| [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People and creatures on humanoid rigs | Clip-free walking and running, foot planting, clip blends and interrupted attacks |
+| [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People and creatures on humanoid rigs | A motion runtime for blending, gait, planted feet and interrupted attacks |
 | [threejs-contact-rigging](skills/threejs-contact-rigging/SKILL.md) | Hands sliding off a prop during a carry | Place one or both hands with inverse kinematics and measure how far each palm moves from its grip |
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
@@ -108,7 +108,7 @@ You can run this check locally. [Our Rainline walkthrough](https://mergestorm.ai
 | --- | --- | --- |
 | [Spider Simulator](https://github.com/marginsystems/spider-simulator) | Built with the rendering, sky and photogrammetry skills. [How it was made](https://mergestorm.ai/blog/threejs-game-built-with-agent-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=spider_story) | [Open Web Arcade](https://openwebarcade.com/games/spider-simulator) |
 | [Cockroach Simulator](https://github.com/marginsystems/cockroach-simulator) | The rendering kit was taken out of this game | [Open Web Arcade](https://cockroach-simulator.openwebarcade.com/) |
-| [The Lost Storm](https://github.com/marginsystems/the-lost-storm) | Its motion runtime drives the clip-based player | [theloststorm.com](https://theloststorm.com/play/) |
+| [The Lost Storm](https://github.com/marginsystems/the-lost-storm) | Its motion runtime is the character animation skill | [theloststorm.com](https://theloststorm.com/play/) |
 | [Caldera Run](https://github.com/marginsystems/caldera-run) | Its suspension is the CAD machinery example | [playcalderarun.com](https://playcalderarun.com/) |
 
 Made a game with these skills? [Share it in an issue](https://github.com/marginsystems/threejs-game-rendering/issues/new) with a playable link and tell us which skill helped.
@@ -153,7 +153,7 @@ npm install threejs-skills three@0.180
 
 The [integration guide](KIT.md) covers copying the [Three.js modules](src), baking your own scene with [Blender](blender) and running the shaders in your game. The [lighting recipe](skills/threejs-game-rendering/references/lighting.md) explains the bake, the probe math and the shader side. The [camera and water guide](skills/threejs-game-rendering/references/optics.md) covers reflections, waves and anti-aliasing.
 
-For characters, generate [walking and running from the rig](skills/threejs-character-animation/references/procedural-stride.md) or blend clips with [The Lost Storm's animation runtime](skills/threejs-character-animation/references/runtime.md). Copy [the JS modules and license](skills/threejs-character-animation/assets/motion) or use the package's `/motion` export. For a carried object, import `createGrip` and `sampleContact` from `threejs-skills/contact`. See [the contact rigging guide](skills/threejs-contact-rigging/SKILL.md) for the order of the animation and grip updates.
+For characters, use [The Lost Storm's animation runtime](skills/threejs-character-animation/references/runtime.md). Copy [the JS modules and license](skills/threejs-character-animation/assets/motion) or use the package's `/motion` export. For a carried object, import `createGrip` and `sampleContact` from `threejs-skills/contact`. See [the contact rigging guide](skills/threejs-contact-rigging/SKILL.md) for the order of the animation and grip updates.
 
 ## Check a hero model
 
