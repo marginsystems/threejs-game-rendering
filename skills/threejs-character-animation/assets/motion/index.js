@@ -6,6 +6,7 @@ export * from "./motion-blend.js";
 export * from "./stride-contact.js";
 export * from "./stride-sample.js";
 export * from "./gait.js";
+export { proceduralStride } from "./procedural-stride.js";
 
 const HERO_WALK = {
   launchTime: 0.36,
