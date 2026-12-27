@@ -6,7 +6,7 @@ Copy the folder and its license, or import `threejs-skills/locomotion`. It needs
 
 ## A character that is code as well
 
-[assets/people](../assets/people) adds a body, a head, clothes and shoes on the same skeleton. Nothing is loaded from disk.
+[assets/people](../assets/people) adds a body, a face, hair, clothes and shoes on the same skeleton. There are no models and no images, nothing is loaded from disk.
 
 ```js
 import { createPerson, profiles } from 'threejs-skills/people';
@@ -22,6 +22,29 @@ function frame(dt, stick, aim) {
 ```
 
 Follow `travel` with the camera, never a bone. For a new person spread a profile and change the proportions as well as the colours. `legs` and `build` run from 0.88 to 1.12 and change the gait too. `gait` takes `bounce`, `arms`, `lean`, `width`, `hips`, `cadence` and `elbow` for personality.
+
+| Property | What it changes |
+| --- | --- |
+| `figure` 0 to 1, `muscle`, `weight` | The build under the clothes: shoulders, hips, muscles, softness |
+| `faceWidth`, `jawWidth`, `noseScale`, `lips`, `eyes`, `freckles` | The face |
+| `hairStyle` (`wave`, `crop`, `bun`), `hairColor`, `beard`, `shave` | The hair. Without a beard, `shave` 1 is two days without a razor |
+| `design` (`plain`, `chest`, `panel`, `hoops`, `split`), `jersey`, `trim`, `accent`, `shorts`, `loose` | The clothes and how wide they are cut |
+
+Set `ada.look = [yaw, pitch]` in radians to turn the eyes and `ada.grasp` from 0 to 1 to close the hands. Without them the eyes wander, the lids blink and the hands close in a run.
+
+The body is one volume, blended from muscles, bones and pads ([anatomy.js](../assets/people/anatomy.js), [face.js](../assets/people/face.js)). [implicit.js](../assets/people/implicit.js) turns that volume into a skin, so there is no seam at a shoulder or a hip. The clothes are cut from the same volume with room for the air under them, so they fit every build. To add a garment, write its distance and its edges in [clothes.js](../assets/people/clothes.js). To change a muscle, move one line. Look at the result in motion and from three sides.
+
+Building takes time (the numbers below are from an M4 Max). Do it behind the loading screen. Pass `detail` for the size on screen. A beard is the most expensive part:
+
+| `detail` | Triangles | Time to build | For |
+| --- | --- | --- | --- |
+| 1 | 220,000 to 300,000 | 3.3 s | Close-ups and cutscenes |
+| 0.5 | 100,000 to 140,000 | 2 s | The player |
+| 0.35 | 75,000 to 100,000 | 1.5 s | Others, phones |
+
+```js
+const other = createPerson(profiles.noor, { x: 4, detail: 0.35 });
+```
 
 ## Jump, hop and leap
 
@@ -130,4 +153,4 @@ Known limits, from the same measurements:
 - Several jumps a second mixed with turns and changes of speed can still show a single bad frame: a joint a few degrees out of range, legs that touch, or a leg that changes speed at once.
 - Slopes, stairs, ledges, crouching and carrying are not covered.
 
-One character costs about 0.1 ms for each 60 Hz frame on one processor core, before skinning. The bundled bodies deform their clothes on the CPU, so use them for a few characters and not for a crowd.
+One character costs about 0.1 ms for each 60 Hz frame on one processor core, before skinning. A bundled person takes about 35 draw calls and is bent on the graphics card. That is fine for a handful of characters. It is not made for a crowd.

@@ -51,7 +51,8 @@ export function describe({ thigh, calf, ankle, hip, ball, rear = REAR, front = F
   });
 }
 
-export function createRig({ legs = 1, build = 1, name = 'actor' } = {}) {
+// `shoulder` is the distance of the shoulder joint from the middle.
+export function createRig({ legs = 1, build = 1, shoulder = 0.203, name = 'actor' } = {}) {
   const thigh = 0.44 * legs,
     calf = 0.435 * legs,
     ankle = 0.085,
@@ -66,7 +67,7 @@ export function createRig({ legs = 1, build = 1, name = 'actor' } = {}) {
   };
   for (const [id, s] of [['L', 1], ['R', -1]]) {
     at['collar' + id] = [s * 0.03 * build, 0.162, -0.008];
-    at['upper' + id] = [s * 0.173 * build, 0.006, 0];
+    at['upper' + id] = [s * (shoulder - 0.03) * build, 0.006, 0];
     at['lower' + id] = [0, -0.303, 0];
     at['hand' + id] = [0, -0.257, 0];
     at['thigh' + id] = [s * half, 0, 0];
@@ -84,7 +85,7 @@ export function createRig({ legs = 1, build = 1, name = 'actor' } = {}) {
     (PARENTS[key] ? bones[PARENTS[key]] : root).add(bone);
     bones[key] = bone;
   }
-  const body = describe({ thigh, calf, ankle, hip: [half, 0, 0], ball, broad: 14 * Math.max(0, build - 1), girth: Math.max(1, build) });
+  const body = describe({ thigh, calf, ankle, hip: [half, 0, 0], ball, broad: 14 * Math.max(0, build - 1) + 130 * (0.203 - shoulder), girth: Math.max(1, build) });
   return { root, bones, body, apply: (pose) => applyPose(bones, pose) };
 }
 
