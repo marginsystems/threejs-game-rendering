@@ -13,6 +13,7 @@
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#the-skills"><b>Browse all 14</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
+  <a href="#start-from-a-finished-game"><b>Starter games</b></a> &nbsp;·&nbsp;
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
 </p>
 
@@ -44,14 +45,26 @@ For Claude Code or Cursor, use `--agent claude-code` or `--agent cursor`. Add `-
 
 [Other install options and updates](#other-install-options-and-updates) · [Use the code directly](#use-the-code-directly)
 
-> **Why is the ranger running in place?** In the [<img src="docs/github.svg" width="16" height="16" alt=""> free Ember Watch starter](https://github.com/marginsystems/survival-game-starter/blob/f1a5ca9808904724e3cf3d4f556306f077e2a142/src/sim.ts#L499-L550), walk into the firepit and hold the key down. The ranger stops, but the boots keep moving. Drive the stride and animation speed from the distance traveled after collisions. The boots should stop at the stones and move again as you slide along the rim.
->
-> The optional [<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> **Game Dev Kits**](https://gamedevkits.com/?via=github) workshop includes the guided fix, a regression test, five more game mods and an offline editor for **$29 once**. The skills and starter games are free.
-
 <p align="center"><a href="https://openwebarcade.com/games/spider-simulator"><img src="docs/spider-simulator.jpg" width="800" alt="Spider Simulator: a furry jumping spider with its front legs raised on a sunlit breakfast table"></a></p>
 <p align="center"><sub><a href="https://openwebarcade.com/games/spider-simulator">Spider Simulator</a>, a Three.js game an agent built with three of these skills. Play it free in your browser.</sub></p>
 
 What happens if you swat the spider mid-jump? It used to land on the table still tilted at its jumping angle. [Vortex caught the bug in code review](https://github.com/marginsystems/spider-simulator/pull/8#discussion_r5014053922). [Get free pull request reviews for your open-source game](https://mergestorm.ai/open-source?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=spider_review).
+
+## Start from a finished game
+
+<a href="https://gamedevkits.com/?via=github"><img src="docs/six-starter-games.jpg" alt="Six Three.js games: a night drift racer, a sky platformer, a campfire survival game, a crystal puzzle, an arena shooter and a tower defense board"></a>
+
+Six playable games to point your agent at: [racing](https://github.com/marginsystems/racing-game-starter), [platformer](https://github.com/marginsystems/platformer-game-starter), [survival](https://github.com/marginsystems/survival-game-starter), [puzzle](https://github.com/marginsystems/puzzle-game-starter), [shooter](https://github.com/marginsystems/shooter-game-starter) and [tower defense](https://github.com/marginsystems/tower-defense-game-starter). The source is free.
+
+The **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits workshop](https://gamedevkits.com/?via=github)** teaches you to turn them into your own:
+
+- An offline editor with 12 presets. Change a jump or a chase camera and export a working game.
+- Six guided mods, one per game, each with a test that proves it works.
+- Rainline: Mirage Coast as a bonus, where the car takes off and lands as a speedboat.
+
+<p><a href="https://gamedevkits.com/?via=github"><img src="https://img.shields.io/badge/Get_the_workshop-%2429_once-d72723?style=for-the-badge&labelColor=161618" alt="Get the workshop, $29 once"></a></p>
+
+> **Try a lesson first.** In the [<img src="docs/github.svg" width="16" height="16" alt=""> free survival starter](https://github.com/marginsystems/survival-game-starter/blob/f1a5ca9808904724e3cf3d4f556306f077e2a142/src/sim.ts#L499-L550), walk into the firepit and hold the key down. The ranger stops, but the boots keep moving. Drive the stride and animation speed from the distance traveled after collisions. The boots should stop at the stones and move again as you slide along the rim.
 
 ## The skills
 
