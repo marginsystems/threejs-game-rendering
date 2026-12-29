@@ -13,7 +13,7 @@
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="#the-skills"><b>Browse all 14</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
-  <a href="#start-from-a-finished-game"><b>Starter games</b></a> &nbsp;·&nbsp;
+  <a href="#start-from-a-finished-game"><b>Animations and games</b></a> &nbsp;·&nbsp;
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
 </p>
 
@@ -52,19 +52,22 @@ What happens if you swat the spider mid-jump? It used to land on the table still
 
 ## Start from a finished game
 
-<a href="https://gamedevkits.com/?via=github"><img src="docs/six-starter-games.jpg" alt="Six Three.js games: a night drift racer, a sky platformer, a campfire survival game, a crystal puzzle, an arena shooter and a tower defense board"></a>
+<a href="https://gamedevkits.com/animations?via=github"><img src="docs/character-motion.jpg" width="800" alt="Traveller and Ranger walking side by side in the Game Dev Kits movement viewer"></a>
 
-Six playable games to point your agent at: [racing](https://github.com/marginsystems/racing-game-starter), [platformer](https://github.com/marginsystems/platformer-game-starter), [survival](https://github.com/marginsystems/survival-game-starter), [puzzle](https://github.com/marginsystems/puzzle-game-starter), [shooter](https://github.com/marginsystems/shooter-game-starter) and [tower defense](https://github.com/marginsystems/tower-defense-game-starter). The source is free.
+**[Try idle, walk and run for free](https://gamedevkits.com/animations?via=github)** with a rigged character from The Lost Storm and a Three.js controller. No sign-in required.
 
-The **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits workshop](https://gamedevkits.com/?via=github)** teaches you to turn them into your own:
+> **Check for sliding feet.** Follow one boot from heel strike to toe-off. If it drifts forward, the character is moving faster than the clip. Match playback speed to the distance the character actually travels after collisions. Walk into a wall and check that the feet stop.
 
-- Try 12 presets in the offline editor. Change Skyhop’s jump speed and export the settings as `game.json`.
-- Make six guided mods, each with a test. Widen the chase camera during a drift and check that it works in both directions.
-- In Rainline’s bonus Mirage Coast template, cut the barrel roll timer from 0.95 to 0.65 seconds and tune the boat’s top speed.
+The optional **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits bundle](https://gamedevkits.com/?via=github)** costs **$29 once**. Get 11 animation sets for eight characters with editable GLBs and offline viewers. It also includes game source and ready-to-run private servers for [Rainline](https://github.com/marginsystems/rainline) and [Spider Simulator](https://github.com/marginsystems/spider-simulator). The base games are open source. You host the servers yourself.
 
-<p><a href="https://gamedevkits.com/?via=github"><img src="https://img.shields.io/badge/Get_the_workshop-%2429_once-d72723?style=for-the-badge&labelColor=161618" alt="Get the workshop, $29 once"></a></p>
+[See the games and what’s included →](https://gamedevkits.com/?via=github#projects)
 
-> **Try a lesson first.** In the [<img src="docs/github.svg" width="16" height="16" alt=""> free survival starter](https://github.com/marginsystems/survival-game-starter/blob/f1a5ca9808904724e3cf3d4f556306f077e2a142/src/sim.ts#L499-L550), walk into the firepit and hold the key down. The ranger stops, but the boots keep moving. Drive the stride and animation speed from the distance traveled after collisions. The boots should stop at the stones and move again as you slide along the rim.
+<details>
+<summary><img src="docs/github.svg" width="16" height="16" alt=""> More free game source on GitHub</summary>
+
+Browse [racing](https://github.com/marginsystems/racing-game-starter), [platformer](https://github.com/marginsystems/platformer-game-starter), [survival](https://github.com/marginsystems/survival-game-starter), [puzzle](https://github.com/marginsystems/puzzle-game-starter), [shooter](https://github.com/marginsystems/shooter-game-starter) and [tower defense](https://github.com/marginsystems/tower-defense-game-starter).
+
+</details>
 
 ## The skills
 
