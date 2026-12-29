@@ -52,13 +52,13 @@ What happens if you swat the spider mid-jump? It used to land on the table still
 
 ## Start from a finished game
 
-<p align="center"><a href="https://gamedevkits.com/animations?via=github"><img src="docs/character-motion.jpg" width="530" alt="The Lost Storm hero walking in the live 3D viewer, with controls for movement, camera angle and playback speed"></a></p>
+<p align="center"><a href="https://gamedevkits.com/animations?via=github"><img src="docs/character-motion.jpg" width="530" alt="The Lost Storm hero running in the live 3D viewer, with controls for steering, speed and camera angle"></a></p>
 
-**[Try a running stop in 3D](https://gamedevkits.com/animations?via=github)** with the hero from The Lost Storm. Choose **Run**, switch the camera to **Side**, set **½×** speed and tap **Idle**. Pause and step through the last stride. Does the planted boot move while the character settles?
+**[Try a running stop in 3D](https://gamedevkits.com/animations?via=github)** with the hero from The Lost Storm. Choose **Run**, switch the camera to **Side**, set **½×** speed and tap **Stop**. Pause and step through the last stride. Does the planted boot move while the character settles?
 
 To check your own controller, measure how far the character actually travels after collisions. Match the stride to that distance. Walk into a wall and check that the feet stop. [Download the free Ranger ZIP](https://gamedevkits.com/free/ranger.zip) to try idle, walk and run with a Three.js controller. No sign-in required.
 
-The optional **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits bundle](https://gamedevkits.com/?via=github)** costs **$29 once**. It includes 11 animation sets with editable GLBs, offline 3D viewers and future kit updates.
+The optional **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits bundle](https://gamedevkits.com/?via=github)** costs **$29 once**. It includes [character and creature animations](https://gamedevkits.com/animations?via=github#sets) with editable GLBs, offline 3D viewers and future kit updates.
 
 [Host any of six games](https://gamedevkits.com/?via=github#projects) with the included source, playable builds and private servers. Try co-op in The Lost Storm, a duel in Last Rites, free roam in Coastline, a hunt in [Spider Simulator](https://github.com/marginsystems/spider-simulator) or a race in [Rainline](https://github.com/marginsystems/rainline). In Drowned Shift, players defend separate canneries with a shared seed and live scoreboard. The base games are open source. You provide the host.
 
