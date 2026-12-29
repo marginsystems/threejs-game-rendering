@@ -58,9 +58,9 @@ Six playable games to point your agent at: [racing](https://github.com/marginsys
 
 The **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Game Dev Kits workshop](https://gamedevkits.com/?via=github)** teaches you to turn them into your own:
 
-- An offline editor with 12 presets. Change a jump or a chase camera and export a working game.
-- Six guided mods, one per game, each with a test that proves it works.
-- Rainline: Mirage Coast as a bonus, where the car takes off and lands as a speedboat.
+- Try 12 presets in the offline editor. Change Skyhop’s jump speed and export the settings as `game.json`.
+- Make six guided mods, each with a test. Widen the chase camera during a drift and check that it works in both directions.
+- In Rainline’s bonus Mirage Coast template, cut the barrel roll timer from 0.95 to 0.65 seconds and tune the boat’s top speed.
 
 <p><a href="https://gamedevkits.com/?via=github"><img src="https://img.shields.io/badge/Get_the_workshop-%2429_once-d72723?style=for-the-badge&labelColor=161618" alt="Get the workshop, $29 once"></a></p>
 
