@@ -75,6 +75,22 @@ test('the command installs from GitHub and forwards its arguments', () => {
   });
 });
 
+test('only a person who installed something sees the character preview link', () => {
+  withInstallerStub((folder, run) => {
+    const link = 'https://gamedevkits.com/your-character?via=github';
+    const finish = (tty, code) => writeFileSync(join(folder, 'node_modules/skills/bin/cli.mjs'), `process.stdout.isTTY = ${tty}; process.exitCode = ${code}`);
+    finish(true, 0);
+    assert.ok(run().endsWith(link));
+    assert.equal(run().split('\n').length, 1);
+    assert.equal(run('--list'), '');
+    assert.equal(run('-l'), '');
+    finish(false, 0);
+    assert.equal(run(), '');
+    finish(true, 1);
+    assert.throws(() => run(), error => error.status === 1 && !error.stdout.includes(link));
+  });
+});
+
 test('all entry points resolve by the published name', async () => {
   assert.equal(import.meta.resolve('threejs-skills/contact'), new URL('../skills/threejs-contact-rigging/assets/contact.js', import.meta.url).href);
   const { createGrip, sampleContact } = await import('threejs-skills/contact');
