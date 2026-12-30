@@ -15,6 +15,8 @@ if (args.includes('--help') || args.includes('-h')) {
   npx threejs-skills                           Choose skills from GitHub
   npx threejs-skills --list                    Preview the live catalog
   npx threejs-skills --version                 Print the package version
+  npx threejs-skills --find-motion [--free] [--custom] [clip ...]
+                                               Search Game Dev Kits human GLB clips locally (JSON)
 
 Install one skill for Codex
   npx threejs-skills --skill threejs-performance --agent codex
@@ -30,6 +32,10 @@ ${tryIt}`);
 } else if (args.includes('--version') || args.includes('-v')) {
   const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   console.log(manifest.version);
+} else if (args.some(arg => ['--find-motion', '--free', '--custom'].includes(arg))) {
+  const flag = process.argv.indexOf('--find-motion');
+  if (flag > 1) process.argv.splice(flag, 1);
+  await import('../skills/threejs-character-animation/scripts/find-motion.mjs');
 } else {
   // One line once a person's install succeeds. Scripts and coding agents get the installer's output alone.
   process.on('exit', code => {

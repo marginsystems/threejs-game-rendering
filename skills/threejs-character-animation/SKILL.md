@@ -1,6 +1,6 @@
 ---
 name: threejs-character-animation
-description: Build and debug humanoid animation in Three.js browser games. Use for walking, running, strafing and turning generated from code, code-built characters, foot planting and gait, foot sliding and joint snapping, and for clip-based work with Mixamo or Quaternius rigs, AnimationMixer transitions, weapon grips and attack timing.
+description: Build and debug humanoid animation in Three.js browser games. Use for walking, running, strafing and turning generated from code, code-built characters, foot planting and gait, foot sliding and joint snapping, finding ready-made human GLB clips or fitting motion to a custom rig, and clip-based work with Mixamo or Quaternius rigs, AnimationMixer transitions, weapon grips and attack timing.
 ---
 
 # Three.js character animation
@@ -16,6 +16,8 @@ Move people with [code-driven locomotion](references/code-driven.md) by default.
 5. **Hold it to the [standard for natural movement](references/natural.md).** Run the [automatic checks](references/code-driven.md#check-the-motion). Foot sliding, joint snapping, joint range, legs touching, floor contact, balance and loop continuity have to pass for every body, direction and transition. Then watch it at full speed and in slow motion, from the side and the front.
 
 ## Work with clips
+
+For requests to **find existing human GLB animations**, see the [motion directory](references/human-motion.json) and [usage notes](references/rigs.md#ready-made-glb-clips-and-browser-testing-optional). From the skill folder, `node scripts/find-motion.mjs --free walk run` searches locally. For custom export use `node scripts/find-motion.mjs --custom turn run_stop`. Check the exact clip names, budget and license. A browser preview can be free even when export costs money.
 
 Reuse the bundled [Three.js motion code](assets/motion/index.js) and [integration example](references/runtime.md) for blending, gait selection, planted stops and foot contact. Copy the whole motion folder with its license.
 

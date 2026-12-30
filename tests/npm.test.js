@@ -26,6 +26,8 @@ test('the package holds the skills, the kit and the installer, and no demos', ()
   const required = [
     'bin/threejs-skills.js', 'src/index.js', 'blender/bake.py', 'KIT.md', 'README.md', 'LICENSE',
     'skills/threejs-contact-rigging/assets/contact.js',
+    'skills/threejs-character-animation/scripts/find-motion.mjs',
+    'skills/threejs-character-animation/references/human-motion.json',
     'skills/threejs-simready/scripts/simready.py',
     'skills/threejs-simready/scripts/check_glb.py',
     'skills/threejs-simready/scripts/convert_warehouse.py',
@@ -64,6 +66,35 @@ test('help and version use the package next to the CLI without starting the inst
     assert.equal(run('-h'), help);
     assert.equal(run('--version'), manifest.version);
     assert.equal(run('-v'), manifest.version);
+  });
+});
+
+test('motion search is local, preserves exact clip names and never calls the installer', () => {
+  withInstallerStub((folder, run) => {
+    const skill = 'skills/threejs-character-animation';
+    for (const file of ['scripts/find-motion.mjs', 'references/human-motion.json']) {
+      mkdirSync(join(folder, skill, file.split('/')[0]), { recursive: true });
+      copyFileSync(join(root, skill, file), join(folder, skill, file));
+    }
+    const find = (...args) => JSON.parse(run('--find-motion', ...args)).entries;
+    const [free, stock, fitted] = find();
+    assert.deepEqual(free.clips, ['Idle', 'Walk', 'Run']);
+    assert.equal(free.priceUsd, '0.00');
+    assert.equal(free.downloadUrl, 'https://gamedevkits.com/free/ranger.zip');
+    assert.equal(stock.clips.length, 13);
+    assert.equal(fitted.clips.length, 12);
+    assert.equal(stock.offer, fitted.offer);
+    assert.equal(stock.priceUsd, '4.99');
+    assert.equal(fitted.priceUsd, stock.priceUsd);
+    assert.ok(stock.clips.includes('RunStop') && fitted.clips.includes('Run_Stop'));
+    assert.deepEqual(find('--free', 'walk', 'RUN'), [free]);
+    assert.deepEqual(find('run-stop', 'turn left 90'), [stock, fitted]);
+    assert.deepEqual(find('turn', 'start', '--custom'), [fitted]);
+    assert.deepEqual(find('accelerate', 'stop'), [stock]);
+    assert.deepEqual(find('climb'), []);
+    assert.deepEqual(find('turn', '--free'), []);
+    assert.deepEqual(find('--free', '--custom'), []);
+    assert.throws(() => run('--find-motion', '--install'), error => error.status === 2 && !error.stdout);
   });
 });
 

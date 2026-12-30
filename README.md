@@ -56,6 +56,15 @@ What happens if you swat the spider mid-jump? It used to land on the table still
 
 **[<img src="docs/game-dev-kits.svg" width="16" height="16" alt=""> Try your own character in Game Dev Kits](https://gamedevkits.com/your-character?via=github)**. Pick a rigged humanoid GLB, VRM or FBX. Walk, run and turn for free on your device. The optional [Movement pack](https://gamedevkits.com/animations?via=github#movement) costs **$4.99 once** and lets you export a GLB with 12 fitted clips.
 
+**[<img src="docs/npm.svg" width="16" height="16" alt=""> Search human motion clips with npx](https://www.npmjs.com/package/threejs-skills)**. The [Game Dev Kits directory](skills/threejs-character-animation/references/human-motion.json) lists the free sample, the two ready-made rigs and custom exports. The command prints JSON without installing any skills or sending a character anywhere.
+
+```sh
+npx threejs-skills --find-motion --free walk run
+npx threejs-skills --find-motion --custom turn run-stop
+```
+
+Each result must match every requested action. Use the exact names returned by the search in Three.js. For example, the two ready-made GLBs use `RunStop` and fitted exports use `Run_Stop`. The $4.99 purchase covers both. Check the [live catalog](https://gamedevkits.com/catalog.json) for current prices.
+
 **[Check a running stop on the Ranger](https://gamedevkits.com/animations?via=github#motion)**. Choose **Side**, press **Run** and steer with the compass. Press **Stop** and step through the last stride. Does the planted boot slide against the grid? Compare the [free Ranger ZIP](https://gamedevkits.com/free/ranger.zip) with your own controller using the [Three.js character animation guide](https://gamedevkits.com/guides/threejs-character-animation?via=github).
 
 For quadrupeds, [steer a wolf in 3D Creatures](https://gamedevkits.com/creatures?via=github) ($4.99). The [Game Dev Kits bundle](https://gamedevkits.com/?via=github#offer) includes both packs and the Hero Motion controller with 80 clips for $29. See the [pack index](https://gamedevkits.com/llms.txt) for details.
