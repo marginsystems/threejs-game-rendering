@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>GLB animation checker · Inspect clips and skeletons for Three.js</title>
+  <meta name="description" content="Check a GLB or VRM for skinned meshes, joints and animation clips in your browser. Compare a real rig and a walk clip to see why gltf.animations can be empty.">
+  <link rel="canonical" href="https://marginsystems.github.io/threejs-game-rendering/example/glb-animation-checker/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../motion/" aria-label="Stride motion demo">
+      <svg viewBox="0 0 40 32" width="27" aria-hidden="true">
+        <path fill="currentColor" d="M0 30 15 2h9L9 30zm15 0L30 2h9L24 30z"/>
+      </svg>
+      STRIDE
+    </a>
+    <a class="source" href="https://github.com/marginsystems/threejs-game-rendering/tree/main/example/glb-animation-checker">
+      <img src="../../docs/github.svg" alt="" width="22" height="22"> GitHub source <span aria-hidden="true">↗</span>
+    </a>
+  </header>
+  <main>
+    <h1>GLB animation checker</h1>
+    <p class="intro">Find the skeleton and animation clips in a GLB or VRM. Your file stays on this device.</p>
+    <div class="workspace">
+      <section aria-label="Choose a file">
+        <div id="drop">
+          <svg viewBox="0 0 80 80" width="76" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true">
+            <path opacity=".35" d="M9 22 40 39 71 22 M40 39V75" stroke-dasharray="4 4"/>
+            <path d="M9 22 40 5 71 22V58L40 75 9 58Z"/>
+            <path d="m22 55 12-15 9 6 15-21" />
+            <g fill="currentColor" stroke="#14232f"><circle cx="22" cy="55" r="5"/><circle cx="34" cy="40" r="5"/><circle cx="43" cy="46" r="5"/><circle cx="58" cy="25" r="5"/></g>
+          </svg>
+          <h2>Drop a model or clip here</h2>
+          <input type="file" id="file" hidden accept=".glb,.vrm">
+          <button type="button" id="choose">Choose file</button>
+          <small>Binary glTF 2.0 · Up to 8 MiB of JSON</small>
+        </div>
+        <div class="samples">
+          <span>Try a sample</span>
+          <button type="button" data-sample="man.glb" aria-pressed="false">Character</button>
+          <button type="button" data-sample="Walk_Loop.glb" aria-pressed="false">Walk clip</button>
+        </div>
+      </section>
+      <section class="report" aria-label="Inspection results">
+        <p id="feedback" role="status">Reading the character sample…</p>
+        <h2 id="filename" dir="auto"></h2>
+        <div id="results" hidden>
+          <dl>
+            <div><dt>Meshes</dt><dd id="meshes"></dd></div>
+            <div><dt>Skins</dt><dd id="skins"></dd></div>
+            <div><dt>Joints</dt><dd id="joints"></dd></div>
+            <div><dt>Clips</dt><dd id="clips"></dd></div>
+          </dl>
+          <div id="list" hidden>
+            <table>
+              <thead><tr><th>Clip</th><th>Channels</th><th>Span</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <small id="limit"></small>
+          </div>
+          <h3 id="diagnosis"></h3>
+          <p id="advice"></p>
+          <div id="preview" hidden>
+            <a href="https://gamedevkits.com/your-character?via=github">
+              <img src="../../docs/game-dev-kits.svg" width="22" height="22" alt="">
+              Try a humanoid in Game Dev Kits <span aria-hidden="true">↗</span>
+            </a>
+            <small>Choose your file again for a free movement preview. Optional 12-clip GLB export costs $4.99 once.</small>
+          </div>
+          <a id="study" href="../motion/" hidden>See the walk in Stride →</a>
+        </div>
+        <noscript>Enable JavaScript to read the file locally.</noscript>
+      </section>
+    </div>
+    <section class="guide">
+      <div>
+        <h2>Why is <code>gltf.animations</code> empty?</h2>
+        <p>A skeleton describes how a mesh bends. A clip describes what changes over time. Try <b>Character</b> and <b>Walk clip</b> above. Stride loads them separately and plays the walk on a matching rig.</p>
+        <p>In Three.js, check the result from <code>GLTFLoader</code> for each file.</p>
+        <pre><code>console.table(gltf.animations.map(clip =&gt; ({
+  name: clip.name,
+  seconds: clip.duration
+})))</code></pre>
+      </div>
+      <a class="demo" href="../motion/">
+        <img src="../../docs/demo-stride.jpg" alt="Quaternius Ranger walking on the Stride contact grid" width="960" height="540" loading="lazy">
+        Open the Stride motion demo →
+      </a>
+    </section>
+    <footer>
+      The checker reads headers and JSON. It counts mesh definitions and distinct joints across skins.
+      Clip spans use the latest declared keyframe time, as three.js playback does. Rig compatibility, keyframes and geometry need a playback check.
+      <a href="https://github.com/marginsystems/threejs-game-rendering/blob/main/example/motion/README.md">Sample credits</a>
+    </footer>
+  </main>
+</body>
+</html>

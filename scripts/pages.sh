@@ -8,6 +8,8 @@ node -e "require('node:fs').rmSync('_site', { recursive: true, force: true })"
 mkdir "$site"
 for file in \
   LICENSE \
+  docs/{game-dev-kits.svg,github.svg,demo-stride.jpg} \
+  example/glb-animation-checker/{index.html,style.css,app.js,inspect.js} \
   example/{index.html,main.js,Diffuse.jpg,arm.jpg,nor_gl.jpg,light.jpg,sky.hdr,crossing.bin,grid.json} \
   example/motion/{index.html,style.css,main.js,stage.js,fit.js,LICENSE,README.md} \
   example/motion/assets/{man.glb,ranger.glb,Idle_Loop.glb,Walk_Loop.glb,Jog_Fwd_Loop.glb,Punch_Cross.glb,grid.json,probes.bin,light.png} \
@@ -27,6 +29,6 @@ cat > "$site/index.html" <<'HTML'
 <meta charset="utf-8">
 <meta http-equiv="refresh" content="0; url=./example/">
 <title>Three.js Game Rendering demos</title>
-<a href="./example/">After rain</a> · <a href="./example/motion/">Stride</a> · <a href="./example/suspension/">Suspension lab</a>
+<a href="./example/">After rain</a> · <a href="./example/motion/">Stride</a> · <a href="./example/glb-animation-checker/">GLB animation checker</a> · <a href="./example/suspension/">Suspension lab</a>
 </html>
 HTML

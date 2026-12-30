@@ -46,6 +46,14 @@ aside {
 header {
   left: 4vw;
 }
+header a {
+  display: inline-block;
+  padding: 10px 0;
+  pointer-events: auto;
+  color: var(--mint);
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 .brand {
   display: flex;
   align-items: center;
