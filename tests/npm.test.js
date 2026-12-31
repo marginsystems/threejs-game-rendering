@@ -81,6 +81,9 @@ test('motion search is local, preserves exact clip names and never calls the ins
     assert.deepEqual(free.clips, ['Idle', 'Walk', 'Run']);
     assert.equal(free.priceUsd, '0.00');
     assert.equal(free.downloadUrl, 'https://gamedevkits.com/free/ranger.zip');
+    assert.match(free.license, /MIT/);
+    assert.match(free.license, /CC0 1\.0/);
+    assert.match(free.license, /CC BY 4\.0.*HOLD/);
     assert.equal(stock.clips.length, 13);
     assert.equal(fitted.clips.length, 12);
     assert.equal(stock.offer, fitted.offer);

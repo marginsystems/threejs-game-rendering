@@ -1,6 +1,6 @@
 {
   "source": "https://gamedevkits.com/catalog.json",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "publisher": "Mergestorm, Inc.",
   "currency": "USD",
   "oneTime": true,
@@ -17,7 +17,7 @@
       "clips": ["Idle", "Walk", "Run"],
       "previewUrl": "https://gamedevkits.com/animations?via=github#motion",
       "downloadUrl": "https://gamedevkits.com/free/ranger.zip",
-      "license": "MIT for Mergestorm rig, motion processing and controller contributions; CC0 1.0 for original Quaternius character and motion inputs (keep included notices)",
+      "license": "MIT for Mergestorm rig, motion processing and controller contributions; CC0 1.0 for Quaternius inputs, CC BY 4.0 for adapted HOLD motion (keep included notices)",
       "usage": "Ranger/ranger.glb with Ranger/locomotion.js. Pass seconds and the distance actually travelled to gait.update after collision resolution."
     },
     {
