@@ -1,6 +1,6 @@
 {
   "name": "threejs-skills",
-  "description": "Build and debug Three.js browser games with 15 skills covering strict TypeScript, rendering, NVIDIA SimReady props, character animation, contact rigging, asset loading, game loops, input, physics, multiplayer and performance.",
+  "description": "Build and debug Three.js browser games with 16 skills covering strict TypeScript, rendering, scene reconstruction, NVIDIA SimReady props, character animation, contact rigging, asset loading, game loops, input, physics, multiplayer and performance.",
   "author": {
     "name": "Mergestorm",
     "url": "https://mergestorm.ai"

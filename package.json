@@ -1,7 +1,7 @@
 {
   "name": "threejs-skills",
   "version": "0.1.0",
-  "description": "15 Three.js game development skills for Claude Code, Codex and Cursor. Start in strict TypeScript. Learn from real browser games with examples of NVIDIA SimReady props, contact rigging, rendering, animation, physics, multiplayer and debugging.",
+  "description": "16 Three.js game development skills for Claude Code, Codex and Cursor. Start in strict TypeScript. Learn from real browser games with examples of scene reconstruction, NVIDIA SimReady props, contact rigging, rendering, animation, physics, multiplayer and debugging.",
   "keywords": [
     "threejs",
     "typescript",
@@ -20,6 +20,7 @@
     "character-animation",
     "inverse-kinematics",
     "simready",
+    "sceneanything",
     "gltf",
     "webgl",
     "blender",

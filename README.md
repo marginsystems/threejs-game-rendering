@@ -2,7 +2,7 @@
 
 <h1 align="center">Three.js game development skills</h1>
 
-<p align="center">15 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
+<p align="center">16 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="#the-skills"><b>Browse all 15</b></a> &nbsp;·&nbsp;
+  <a href="#the-skills"><b>Browse all 16</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
   <a href="#start-from-a-finished-game"><b>Animations and games</b></a> &nbsp;·&nbsp;
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
@@ -93,16 +93,21 @@ Pick the row that matches the problem. Each name opens the full instructions in 
 | [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) | Lighting, reflections and edge quality | A Cycles bake for bounce light, six-direction light probes, reflections, water, anti-aliasing and a [GLB checker](#check-a-hero-model) |
 | [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) | Any visible sky | Fetches and verifies a 4K photographic HDRI and lines it up with the sun |
 | [threejs-photogrammetry](skills/threejs-photogrammetry/SKILL.md) | Realistic scenery and props | Fetches Poly Haven scans as local GLBs or PBR maps, with size, scale and license checks |
+| [threejs-scene-reconstruction](skills/threejs-scene-reconstruction/SKILL.md) | Walking through reconstructed Blender scenes | Inspect a SceneAnything file, export a labeled GLB, match the camera and lighting, and build collision geometry |
 | [threejs-simready](skills/threejs-simready/SKILL.md) | Manufactured props from NVIDIA SimReady | Search the catalog, verify a USD package and convert warehouse props to PBR GLBs in Blender |
 | [threejs-character-animation](skills/threejs-character-animation/SKILL.md) | People who walk, run, strafe and turn | Movement generated from code with planted feet and joint limits, five code-built characters, and a clip runtime for attacks |
 | [threejs-contact-rigging](skills/threejs-contact-rigging/SKILL.md) | Hands sliding off a prop during a carry | Place one or both hands with inverse kinematics and measure how far each palm moves from its grip |
 | [threejs-cad-machinery](skills/threejs-cad-machinery/SKILL.md) | Suspension, pistons, gates, traps | One set of dimensions from CAD to Blender to Three.js, and a linkage check |
 
+To turn a reconstructed street into a level, try this prompt.
+
+> Use $threejs-scene-reconstruction on street.blend. Show me which materials lose detail in the GLB, match the storefront view in Three.js and make the sidewalk walkable. Check that the player stops at the railing.
+
 Try these two skills together on a warehouse task.
 
 > Use $threejs-simready to convert the black plastic storage crate. Check its dimensions and record the asset credits. Then use $threejs-contact-rigging to keep both palms on the solid panels below the handles. Measure the largest gap in millimetres as the worker starts walking and stops.
 
-The [skills guide](https://mergestorm.ai/threejs-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=rendering_guide) includes install commands. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer. See the SimReady skill for the Blender and Python versions used by its converters.
+The [skills guide](https://mergestorm.ai/threejs-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=rendering_guide) includes install commands. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer. The SimReady and scene reconstruction converters each pin their own Blender and Python versions.
 
 ### Gameplay and debugging
 

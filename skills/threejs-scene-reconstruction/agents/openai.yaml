@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Scene Reconstruction"
+  short_description: "Bring reconstructed Blender scenes into Three.js"
+  default_prompt: "Use $threejs-scene-reconstruction to inspect my Blender scene, export a labeled GLB, match a reference view and test a walkable route."
