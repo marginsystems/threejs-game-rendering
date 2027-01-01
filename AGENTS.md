@@ -2,6 +2,8 @@
 
 Use [threejs-game-rendering](skills/threejs-game-rendering/SKILL.md) for every Three.js game and rendering change. Read the relevant references before implementing. Preserve the art direction and verify quality from the actual gameplay camera.
 
+**Required for every game:** start from the one starter in [threejs-strict-typescript](skills/threejs-strict-typescript/SKILL.md) and keep its checks: strict TypeScript in every script, test and tool, lint that rejects `any` and switched-off rules, no comments in the code, a root `AGENTS.md`, and a CI that fails source files over 1,000 lines, circular imports, unused code and copied code.
+
 - Whenever an atmospheric sky is visible, use [threejs-polyhaven-sky](skills/threejs-polyhaven-sky/SKILL.md) and a locally bundled 4K Poly Haven panorama. Space scenes without an atmosphere may use a separate backdrop.
 - For realistic terrain, photo-based surfaces and scanned props use [threejs-photogrammetry](skills/threejs-photogrammetry/SKILL.md). Prefer Poly Haven scans, verify physical scale, PBR channels and clearances, and bundle assets with provenance.
 - For manufactured props from NVIDIA's USD catalog, use [threejs-simready](skills/threejs-simready/SKILL.md). Check the selected package's license and contents before conversion. Verify the final GLB's dimensions, materials and collision shape and ship asset credits separately from the code license.

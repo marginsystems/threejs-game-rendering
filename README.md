@@ -2,7 +2,7 @@
 
 <h1 align="center">Three.js game development skills</h1>
 
-<p align="center">14 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
+<p align="center">15 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="#the-skills"><b>Browse all 14</b></a> &nbsp;·&nbsp;
+  <a href="#the-skills"><b>Browse all 15</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
   <a href="#start-from-a-finished-game"><b>Animations and games</b></a> &nbsp;·&nbsp;
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
@@ -79,6 +79,12 @@ Browse [racing](https://github.com/marginsystems/racing-game-starter), [platform
 ## The skills
 
 Pick the row that matches the problem. Each name opens the full instructions in `SKILL.md`. If the camera stutters, start with [the game loop](skills/threejs-game-loop/SKILL.md) for local movement, [multiplayer sync](skills/threejs-multiplayer-sync/SKILL.md) for remote players or [performance](skills/threejs-performance/SKILL.md) if the entire frame slows down.
+
+### Every game starts here
+
+| Skill | Use it for | What is inside |
+| --- | --- | --- |
+| [threejs-strict-typescript](skills/threejs-strict-typescript/SKILL.md) | The first commit of every game, and moving a JavaScript game to TypeScript | One small running game to copy, with an `AGENTS.md`, tests and a CI that fails on `any`, switched-off rules, comments, files over 1,000 lines, circular imports, unused and copied code |
 
 ### Rendering and motion
 
