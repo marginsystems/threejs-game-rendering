@@ -25,13 +25,20 @@ const noComments: Rule.RuleModule = {
 }
 
 const EFFECT = '/^use(?:Layout|Insertion)?Effect$/'
+const JOINED = ':matches(TSUnionType, TSIntersectionType)'
+const NAMED = [
+  'TSTypeAliasDeclaration',
+  `TSTypeAliasDeclaration > ${JOINED}`,
+  `TSTypeAliasDeclaration > ${JOINED} > ${JOINED}`,
+  "TSTypeAliasDeclaration > TSTypeReference[typeName.name='Readonly'] > TSTypeParameterInstantiation",
+]
 const everywhere = [
   {
     selector: `ImportSpecifier[imported.name=${EFFECT}], MemberExpression[property.name=${EFFECT}]`,
     message: 'No effects. Work the value out while rendering, or react to the event that changed it.',
   },
   {
-    selector: 'TSTypeAnnotation > TSTypeLiteral[members.length>3]',
+    selector: `TSTypeLiteral[members.length>3]:not(${NAMED.map((place) => `${place} > TSTypeLiteral`).join(', ')})`,
     message: 'Give this shape a name in the file that owns it and import the type.',
   },
   {
@@ -81,6 +88,7 @@ export default tseslint.config(
       ],
       '@typescript-eslint/explicit-module-boundary-types': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-import-type-side-effects': 'error',
       '@typescript-eslint/no-floating-promises': [
         'error',
         {

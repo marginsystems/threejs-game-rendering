@@ -13,6 +13,7 @@ const CHECKS = [
   'tools/check-build.ts',
   'test/check-sources.test.ts',
   'test/check-build.test.ts',
+  'test/lint.test.ts',
 ]
 
 export function newGame(folder: string): void {

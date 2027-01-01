@@ -25,7 +25,7 @@ A runner collects orbs on a small field. Three.js, Vite, strict TypeScript, no f
 
 - Strict TypeScript only, for the game, its tests and its tools.
 - No `any`, no `@ts-` comment, no `eslint-disable`. Use `unknown` and narrow it when you cannot know.
-- A shape used in two files is one named type in one place. Import it.
+- A shape used in two files, or with more than three fields, is one named type in one place. Import it with `import type`.
 - No comments in the code. A reason, a measured number or a trap goes into `docs`.
 - A file has at most 1,000 lines, tests and tools included. Split it by what its parts do. Only what a tool writes, in a `generated/` folder, may be longer.
 - Never weaken a check or add an exception to get a change through.
