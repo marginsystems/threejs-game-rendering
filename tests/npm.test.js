@@ -32,6 +32,8 @@ test('the package holds the skills, the kit and the installer, and no demos', ()
     'skills/threejs-simready/scripts/check_glb.py',
     'skills/threejs-simready/scripts/convert_warehouse.py',
     'skills/threejs-scene-reconstruction/scripts/prepare_scene.py',
+    'skills/threejs-vegetation/assets/scatter.ts',
+    'skills/threejs-vegetation/assets/foliage.ts',
   ];
   for (const path of required) assert.ok(paths.includes(path), `${path} is missing`);
   assert.deepEqual(paths.filter(path => /^(docs|example|tests|scripts|\.github)\//.test(path)), []);

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Vegetation"
+  short_description: "Realistic trees, bushes and grass for Three.js"
+  default_prompt: "Use $threejs-vegetation to add realistic, grounded plants to this Three.js scene."

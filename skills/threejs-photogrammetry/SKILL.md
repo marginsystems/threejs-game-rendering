@@ -14,7 +14,7 @@ Start with the closest gameplay view and a real-world reference for scale. Prefe
 | A rock silhouette, roots, broken branches, a log players can climb | A textured model with enough geometry for the closest approach and a separate gameplay collider |
 | Road grit, sand, soil, bark or a large rock wall | A seamless PBR surface on scaled geometry. Add models at edges or where parallax matters. |
 | Traversable hills, roads or trails | Author the landform and collision together. Blend scanned materials by slope, drainage, wear and path masks. |
-| Forest canopy | Inspect trunk, twig and foliage materials independently. Combine tree variants with local understory scans. |
+| Forest canopy | Inspect trunk, twig and foliage materials independently. Combine tree variants with local understory scans. $threejs-vegetation covers game-ready foliage, placement and grounding. |
 
 Check [models](https://polyhaven.com/models) and [textures](https://polyhaven.com/textures) for a matching biome, weathering, season and physical footprint. Verify capture claims from the asset page or creator. Poly Haven includes authored models and other [photo-based techniques](https://docs.polyhaven.com/en/technical-standards/textures). If capture is unconfirmed, use “Poly Haven model” or “photo-based material” and leave the acquisition method unknown.
 
