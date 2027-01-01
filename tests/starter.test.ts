@@ -27,6 +27,26 @@ test('a new game is a full copy of the starter with its own name', () => {
   })
 })
 
+test('the command works where the skill is installed as a link', () => {
+  inFolder((folder) => {
+    const skill = join(folder, 'installed-skill')
+    symlinkSync(resolve('skills/threejs-strict-typescript'), skill)
+    const game = join(folder, 'run')
+    const run = spawnSync(process.execPath, [join(skill, 'scripts/new-game.ts'), game], { encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    assert.ok(existsSync(join(game, 'package.json')), 'no game was made')
+  })
+})
+
+test('the scripts can be imported by a program with any arguments', () => {
+  for (const file of ['scripts/new-game.ts', 'starter/tools/check-sources.ts', 'starter/tools/check-build.ts']) {
+    const path = JSON.stringify(resolve('skills/threejs-strict-typescript', file))
+    const run = spawnSync(process.execPath, ['-e', `import(${path})`, 'no-such-file'], { encoding: 'utf8' })
+    assert.equal(run.status, 0, run.stderr)
+    assert.equal(run.stdout, '')
+  }
+})
+
 test('the tests of the starter game pass', () => {
   inFolder((folder) => {
     const game = join(folder, 'run')

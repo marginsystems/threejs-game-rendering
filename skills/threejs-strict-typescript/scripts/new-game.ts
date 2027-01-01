@@ -1,6 +1,5 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 const STARTER = resolve(import.meta.dirname, '../starter')
 const CHECKS = [
@@ -43,7 +42,8 @@ export function copyChecks(folder: string, replace = false): string[] {
   return CHECKS
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const started = process.argv[1]
+if (started && existsSync(started) && realpathSync(started) === import.meta.filename) {
   const words = process.argv.slice(2)
   const target = words.find((word) => !word.startsWith('--'))
   if (!target) throw Error('Say where: node new-game.ts my-game')

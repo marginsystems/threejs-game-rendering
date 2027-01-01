@@ -1,7 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { join, posix, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
 const MAX_LINES = 1000
@@ -104,7 +103,8 @@ function readSources(root: string): Sources {
   return new Map(files.map((file) => [file, readFileSync(join(root, file), 'utf8')]))
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const started = process.argv[1]
+if (started && existsSync(started) && realpathSync(started) === import.meta.filename) {
   const root = resolve(import.meta.dirname, '..')
   const sources = readSources(root)
   const problems = [

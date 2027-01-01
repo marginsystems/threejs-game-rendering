@@ -1,6 +1,5 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 const MEGABYTE = 1024 * 1024
 
@@ -32,7 +31,8 @@ function readSizes(folder: string): Map<string, number> {
   )
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+const started = process.argv[1]
+if (started && existsSync(started) && realpathSync(started) === import.meta.filename) {
   const root = resolve(import.meta.dirname, '..')
   const problems = buildProblems(readSizes(join(root, 'dist')), readBudget(join(root, 'tools/build-budget.json')))
   for (const problem of problems) console.error(problem)
