@@ -2,7 +2,7 @@
 
 <h1 align="center">Three.js game development skills</h1>
 
-<p align="center">17 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
+<p align="center">18 open-source skills for <b>Claude Code</b>, <b>Codex</b> and <b>Cursor</b>, built by <a href="https://mergestorm.ai/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=threejs_skills&amp;utm_content=header_byline">Mergestorm</a>.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/threejs-skills"><img src="https://img.shields.io/npm/v/threejs-skills" alt="threejs-skills version on npm"></a>
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="#the-skills"><b>Browse all 17</b></a> &nbsp;·&nbsp;
+  <a href="#the-skills"><b>Browse all 18</b></a> &nbsp;·&nbsp;
   <a href="#live-demos"><b>Live demos</b></a> &nbsp;·&nbsp;
   <a href="#start-from-a-finished-game"><b>Animations and games</b></a> &nbsp;·&nbsp;
   <a href="#use-the-code-directly"><b>Rendering kit</b></a>
@@ -113,6 +113,20 @@ Try these two skills together on a warehouse task.
 > Use $threejs-simready to convert the black plastic storage crate. Check its dimensions and record the asset credits. Then use $threejs-contact-rigging to keep both palms on the solid panels below the handles. Measure the largest gap in millimetres as the worker starts walking and stops.
 
 The [skills guide](https://mergestorm.ai/threejs-skills?utm_source=github&utm_medium=readme&utm_campaign=threejs_skills&utm_content=rendering_guide) includes install commands. The bakes use [Blender](https://www.blender.org). The fetch and check scripts require Python 3.10 or newer. The SimReady and scene reconstruction converters each pin their own Blender and Python versions.
+
+### Loading
+
+| Skill | Use it for | What is inside |
+| --- | --- | --- |
+| [threejs-fast-loading](skills/threejs-fast-loading/SKILL.md) | Loading screens that freeze and first visits that take too long | A checker for oversized pictures and blocking code, a tool that measures a first visit, and TypeScript helpers for bars, shaders and uploads |
+
+The checker needs Node and nothing else. Point it at your game.
+
+```sh
+node skills/threejs-fast-loading/scripts/check-loading.ts ../my-game
+```
+
+> Use $threejs-fast-loading to find out why my loading bar stops at 90%. Measure a first visit at 50 Mbit/s before and after each fix, and tell me the longest time the picture stood still.
 
 ### Gameplay and debugging
 

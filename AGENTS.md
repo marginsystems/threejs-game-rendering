@@ -24,6 +24,7 @@ Choose a skill by the symptom. Check where the problem starts before changing a 
 
 - For camera jitter or movement that depends on refresh rate, use [threejs-game-loop](skills/threejs-game-loop/SKILL.md). When only remote players jump, use [threejs-multiplayer-sync](skills/threejs-multiplayer-sync/SKILL.md).
 - For a slow frame, count work across passes with [threejs-performance](skills/threejs-performance/SKILL.md). For duplicate GLB requests or shared materials changing between spawns, use [threejs-asset-loading](skills/threejs-asset-loading/SKILL.md).
+- For a loading screen that freezes, a long first visit or a stop right after the start button, use [threejs-fast-loading](skills/threejs-fast-loading/SKILL.md). Run its checker on every game before release and measure a first visit with new shaders.
 - For missed taps or repeated presses, use [threejs-input-handling](skills/threejs-input-handling/SKILL.md). If one contact deals damage repeatedly, use [threejs-physics-collisions](skills/threejs-physics-collisions/SKILL.md).
 - When the cause is unclear, replay the same inputs with [threejs-debugging](skills/threejs-debugging/SKILL.md) and find the first incorrect tick or event.
 

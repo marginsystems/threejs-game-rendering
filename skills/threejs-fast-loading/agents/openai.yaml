@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Fast Loading"
+  short_description: "Loading screens that never freeze and first visits that stay short"
+  default_prompt: "Use $threejs-fast-loading to check this game for oversized pictures and work that freezes the loading screen, then measure a first visit before and after each fix."
