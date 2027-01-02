@@ -127,6 +127,37 @@ export function reloadAfterLoss(canvas: HTMLCanvasElement): void {
   canvas.addEventListener('webglcontextrestored', () => location.reload())
 }
 
+const UNSEEN = '0.002'
+
+export function paintedWords(host: HTMLElement, texts: readonly string[], ms = 300): (next: string) => void {
+  const lines = new Map<string, HTMLElement>()
+  const add = (text: string): HTMLElement => {
+    const line = document.createElement('span')
+    line.textContent = text
+    line.setAttribute('aria-hidden', 'true')
+    Object.assign(line.style, { gridArea: '1 / 1', willChange: 'opacity', opacity: UNSEEN, transition: `opacity ${ms}ms` })
+    lines.set(text, line)
+    host.append(line)
+    void line.offsetWidth
+    return line
+  }
+  host.style.display = 'grid'
+  host.setAttribute('role', 'status')
+  for (const text of new Set(texts)) add(text)
+  let now: HTMLElement | null = null
+  return (next) => {
+    const line = lines.get(next) ?? add(next)
+    if (line === now) return
+    if (now) {
+      now.style.opacity = UNSEEN
+      now.setAttribute('aria-hidden', 'true')
+    }
+    line.style.opacity = '1'
+    line.setAttribute('aria-hidden', 'false')
+    now = line
+  }
+}
+
 interface Bar {
   to(share: number, next?: number): void
 }

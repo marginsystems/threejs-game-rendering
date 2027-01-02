@@ -43,8 +43,9 @@ Run both lines in the folder of your game. It uses the Chrome you have installed
 
 1. **Put it into the HTML.** It has to show before the script arrives. Inline its style and keep it under a few kilobytes.
 2. **Animate only `transform` and `opacity`, and hand the whole movement over at once.** `loadingBar` in [steady.ts](assets/steady.ts) gives the browser one long animation per step that keeps creeping towards the next one. With the page blocked for 5 s, a bar moved by `style.width` stood still for 5.2 s and this one for 0.3 s.
-3. **Hide the canvas until its first full picture is done.** A visible canvas is part of every picture the browser shows, so the loading screen waits for it even when it lies on top. Use `visibility: hidden`.
-4. **Reveal after the card is done, not after `render` returns.** `render` only queues work. Wait for `cardDone`, then show the canvas, then the button. Skipping this gives the classic finish: the button appears and nothing moves for a second.
+3. **Paint every word once, at the start.** The browser paints changed text and 2D canvases on the graphics card, where they wait behind your shaders. A tip that changed at the wrong moment stopped one loading screen for 1.5 s. Put all tips and status lines on the page from the beginning and switch them with `paintedWords` in [steady.ts](assets/steady.ts), which only fades. Give it every text it may show. One that is not in the list, such as an error, still works and is painted when it appears. Give canvases that are painted once and then used as a texture `willReadFrequently: true`, which keeps them on the processor. In one game both together took the stops while loading from 5.0 to 3.3 s.
+4. **Hide the canvas until its first full picture is done.** A visible canvas is part of every picture the browser shows, so the loading screen waits for it even when it lies on top. Use `visibility: hidden`.
+5. **Reveal after the card is done, not after `render` returns.** `render` only queues work. Wait for `cardDone`, then show the canvas, then the button. Skipping this gives the classic finish: the button appears and nothing moves for a second.
 
 ```ts
 renderer.compile(scene, camera)
@@ -84,6 +85,7 @@ In this order, because each step is cheaper than the next:
 - A bar at 100% while shaders still build. Keep the last tenth for them.
 - Blaming the upload. A long `texImage2D` in a profile is usually the page waiting for a graphics process that builds shaders. A 2048 pixel picture took 5 ms on an idle card.
 - Trading a freeze for a longer wait without saying so. Report both times: when the button comes and when the picture runs without a stop.
+- A percentage in numbers, or a list of file names, next to the bar. Each change is painted anew.
 - Measuring in the test browser of an automation tool. It freezes far less than the Chrome players have.
 - `visible = false` on a light. The number of lights changes and every lit shader is built again. Set its intensity to 0.
 

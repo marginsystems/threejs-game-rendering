@@ -31,6 +31,13 @@ Use it before **every** draw that happens while loading, not only the big one. S
 
 Browsers without `KHR_parallel_shader_compile` cannot say whether a program is built. `shadersReady` returns `false` there at once. Carry on and accept the stop.
 
+## The browser needs the card as well
+
+Painting a page is work for the same graphics process. Changed text, a new border or a 2D canvas is painted there and waits for its turn and for a shader of its own. `transform` and `opacity` of a layer that is painted already need neither.
+
+- Keep each word on a layer of its own with `will-change: opacity` and a start at `opacity: 0.002`. That is less than one step of 255, so nobody sees it, and the browser paints it at once. At 0 it may put that off until the word appears.
+- In a trace such stops show as `DoEndRasterCHROMIUM`, with `RendererRasterWorker` for the page and `RendererMainThread` for 2D canvases.
+
 ## Draw everything once behind the cover
 
 Nothing should draw for the first time in play. Make hidden effects visible for one frame, draw an explosion out of sight, show each weapon. Three things are easy to miss:

@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { after, test } from 'node:test'
 import { Group, Mesh, Points, Sprite } from 'three'
 import type { Texture, WebGLRenderer } from 'three'
-import { cardDone, drawInGroups, release, sendPictures, shadersReady } from '../skills/threejs-fast-loading/assets/steady.ts'
+import { cardDone, drawInGroups, paintedWords, release, sendPictures, shadersReady } from '../skills/threejs-fast-loading/assets/steady.ts'
 import { checkProject } from '../skills/threejs-fast-loading/scripts/check-loading.ts'
 import type { Finding } from '../skills/threejs-fast-loading/scripts/check-loading.ts'
 import { heldBy, stopsIn } from '../skills/threejs-fast-loading/scripts/stops.ts'
@@ -360,4 +360,44 @@ test('a stop names who was busy, and does not blame anyone without work', () => 
   ]
   assert.equal(heldBy(stop, nested, []), 'nobody busy for long, so perhaps nothing moved')
   assert.equal(heldBy(stop, [{ from: 0, ms: 900 }], []), 'nobody busy for long, so perhaps nothing moved')
+})
+
+test('words are on the page from the start, only fade, and one at a time is read out', (t) => {
+  interface Part {
+    offsetWidth: number
+    textContent: string
+    style: Record<string, string>
+    hidden: string
+    setAttribute(name: string, value: string): void
+  }
+  const made: Part[] = []
+  const begun: string[] = []
+  const part = (): Part => ({
+    get offsetWidth() {
+      begun.push(`${this.textContent} ${this.style.opacity}`)
+      return 0
+    },
+    textContent: '',
+    style: {},
+    hidden: '',
+    setAttribute(_, value) {
+      this.hidden = value
+    },
+  })
+  const before = globalThis.document
+  Object.assign(globalThis, { document: { createElement: part } })
+  t.after(() => Object.assign(globalThis, { document: before }))
+  const named = new Map<string, string>()
+  const host = { style: {}, append: (p: Part) => made.push(p), setAttribute: (k: string, v: string) => named.set(k, v) }
+  const say = paintedWords(host as unknown as HTMLElement, ['Town', 'People', 'Town'])
+  assert.equal(named.get('role'), 'status')
+  assert.deepEqual(made.map((p) => p.textContent), ['Town', 'People'])
+  assert.ok(made.every((p) => Number(p.style.opacity) > 0 && Number(p.style.opacity) * 255 < 0.6))
+  for (const text of ['Town', 'Town', 'People', 'Failed']) {
+    say(text)
+    assert.deepEqual(made.filter((p) => p.style.opacity === '1').map((p) => p.textContent), [text])
+    assert.deepEqual(made.filter((p) => p.hidden === 'false').map((p) => p.textContent), [text])
+  }
+  assert.equal(made.length, 3)
+  assert.deepEqual(begun, ['Town 0.002', 'People 0.002', 'Failed 0.002'])
 })
