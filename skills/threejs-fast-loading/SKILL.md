@@ -20,7 +20,7 @@ The numbers here come from Three.js r180 shooters measured in Chrome on an Apple
 node <this skill>/scripts/check-loading.ts .
 ```
 
-Run it in the folder of your game. Needs Node 22.20 or newer and nothing else. It reads the assets, the models and the source without starting the game. It finds pictures over 2048 pixels, the same picture inside several models, PNG photos, packed and unpacked geometry, downloads that wait for each other, shaders nobody waits for, decoded pictures that stay in memory and loading bars that need the page. `--strict` exits with an error for CI, `--json` prints data. Put budgets and accepted findings into `loading-check.json`:
+Run it in the folder of your game. Needs Node 22.20 or newer and nothing else. It reads the assets, the models and the source without starting the game, and says first which commit it read. Take that line seriously: an old copy reports problems that were fixed long ago. It finds pictures over 2048 pixels, the same picture inside several models, PNG photos, packed and unpacked geometry, downloads that wait for each other, shaders nobody waits for, decoded pictures that stay in memory and loading bars that need the page. `--strict` exits with an error for CI, `--json` prints data. Put budgets and accepted findings into `loading-check.json`:
 
 ```json
 { "budget": { "totalMB": 60, "cardMB": 1024 }, "allow": { "large-picture": ["public/sky.webp"] } }
