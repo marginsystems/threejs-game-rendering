@@ -1,5 +1,6 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
-import { extname, join, relative, resolve, sep } from 'node:path'
+import { basename, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cardBytes, readModel, sidesOf } from './pictures.ts'
 
@@ -36,6 +37,7 @@ interface Habit {
   sign: RegExp
   unless?: RegExp
   never?: RegExp
+  vague?: RegExp
   what: string
   fix: string
 }
@@ -125,8 +127,9 @@ const HABITS: Habit[] = [
     rule: 'bar-moved-by-script',
     level: 'look',
     sign: /(\b\w*([lL]oad(ing|er)?|[pP]rogress|[sS]plash|[bB]oot)([A-Z_]\w*)?|\b(bar|fill))\.style\.(width|left|transform)\s*=/,
-    what: 'The loading picture is moved by script. It stops whenever the page is busy, which is most of the time while a game loads.',
-    fix: 'Give it to the browser once with element.animate on transform or opacity. It then runs without the page.',
+    vague: /^(bar|fill)\./,
+    what: 'A script gives the loading picture each step. While the page is busy no step comes, so it stands still once the last one has played out.',
+    fix: 'Let each step last until the next one, with a slow tail in element.animate or a transition of a second or more. loadingBar in assets/steady.ts does it.',
   },
 ]
 
@@ -284,11 +287,13 @@ const lineOf = (text: string, at: number): number => text.slice(0, at).split('\n
 function checkSource(texts: Text[]): Finding[] {
   const findings: Finding[] = []
   const all = texts.map((t) => t.text).join('\n')
-  for (const { rule, level, sign, unless, never, what, fix } of HABITS) {
+  for (const { rule, level, sign, unless, never, vague, what, fix } of HABITS) {
     if (unless?.test(all)) continue
     const hits = texts.flatMap(({ path, text }) => {
       if (never?.test(path)) return []
-      return [...text.matchAll(new RegExp(sign, 'g'))].map((m) => `${path}:${lineOf(text, m.index)}`)
+      return [...text.matchAll(new RegExp(sign, 'g'))]
+        .filter((m) => !vague?.test(m[0]) || LOADING.test(basename(path)))
+        .map((m) => `${path}:${lineOf(text, m.index)}`)
     })
     if (rule === 'several-pmrem' && hits.length < 2) continue
     if (hits.length > 0)
@@ -379,7 +384,27 @@ export function checkProject(root: string): { findings: Finding[]; assets: Asset
   return { findings: findings.filter((f) => !allowed(f)), assets }
 }
 
+function git(root: string, ...words: string[]): string | null {
+  const { status, stdout } = spawnSync('git', ['-C', root, ...words], { encoding: 'utf8' })
+  return status === 0 ? stdout.trim() : null
+}
+
+export function standOf(root: string): string | null {
+  const at = git(root, 'log', '-1', '--format=%h from %cs')
+  if (!at) return null
+  for (const branch of ['origin/HEAD', 'origin/main', 'origin/master']) {
+    const behind = git(root, 'rev-list', '--count', `HEAD..${branch}`)
+    if (behind === null) continue
+    return Number(behind) > 0
+      ? `Read at ${at}. That is ${behind} commits behind ${branch}, so some of this may be fixed there already.`
+      : `Read at ${at}.`
+  }
+  return `Read at ${at}.`
+}
+
 function print(root: string): number {
+  const stand = standOf(root)
+  if (stand) console.log(stand)
   const { findings, assets } = checkProject(root)
   const names = [...new Set(findings.map((f) => f.rule))]
   const order = (rule: string): number => (findings.some((f) => f.rule === rule && f.level === 'problem') ? 0 : 1)

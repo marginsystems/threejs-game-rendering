@@ -7,7 +7,7 @@ import { after, test } from 'node:test'
 import { Group, Mesh, Points, Sprite } from 'three'
 import type { Texture, WebGLRenderer } from 'three'
 import { cardDone, drawInGroups, paintedWords, release, sendPictures, shadersReady } from '../skills/threejs-fast-loading/assets/steady.ts'
-import { checkProject } from '../skills/threejs-fast-loading/scripts/check-loading.ts'
+import { checkProject, standOf } from '../skills/threejs-fast-loading/scripts/check-loading.ts'
 import type { Finding } from '../skills/threejs-fast-loading/scripts/check-loading.ts'
 import { heldBy, stopsIn } from '../skills/threejs-fast-loading/scripts/stops.ts'
 import { cardBytes, readModel, sidesOf } from '../skills/threejs-fast-loading/scripts/pictures.ts'
@@ -278,7 +278,10 @@ test('a bar is known by its name in any file, and other styles are left alone', 
   const of = (line: string): string[] => rules({ 'src/main.ts': `${CAREFUL}\n${line}` })
   assert.deepEqual(of('loadingBar.style.width = `${done}%`'), ['bar-moved-by-script'])
   assert.deepEqual(of('progress.style.width = `${done}%`'), ['bar-moved-by-script'])
-  assert.deepEqual(of('ui.fill.style.transform = `scaleX(${done})`'), ['bar-moved-by-script'])
+  assert.deepEqual(of('ui.fill.style.transform = `scaleX(${health})`'), [])
+  const fill = 'fill.style.transform = `scaleX(${done})`'
+  assert.deepEqual(rules({ 'src/main.ts': CAREFUL, 'src/boss-health.ts': fill }), [])
+  assert.deepEqual(rules({ 'src/main.ts': CAREFUL, 'src/load-progress.ts': fill }), ['bar-moved-by-script'])
   assert.deepEqual(of('crosshair.style.transform = `scale(${spread})`'), [])
   assert.deepEqual(of('sidebar.style.width = `${w}px`'), [])
 })
@@ -400,4 +403,26 @@ test('words are on the page from the start, only fade, and one at a time is read
   }
   assert.equal(made.length, 3)
   assert.deepEqual(begun, ['Town 0.002', 'People 0.002', 'Failed 0.002'])
+})
+
+test('the report says which commit it read and how far that is behind', () => {
+  const root = project({ 'src/main.ts': CAREFUL })
+  assert.equal(standOf(root), null)
+  const git = (...words: string[]): string => {
+    const own = ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false']
+    const { status, stdout, stderr } = spawnSync('git', ['-C', root, ...own, ...words], { encoding: 'utf8' })
+    assert.equal(status, 0, stderr)
+    return stdout.trim()
+  }
+  git('init', '-q')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const old = git('rev-parse', '--short', 'HEAD')
+  assert.match(standOf(root) ?? '', new RegExp(`^Read at ${old} from [0-9-]{10}\\.$`))
+  git('commit', '-q', '--allow-empty', '-m', 'two')
+  git('commit', '-q', '--allow-empty', '-m', 'three')
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+  assert.doesNotMatch(standOf(root) ?? '', /behind/)
+  git('reset', '-q', '--hard', old)
+  assert.match(standOf(root) ?? '', /2 commits behind origin\/main/)
 })
